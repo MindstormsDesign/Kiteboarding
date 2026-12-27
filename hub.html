@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#071320">
+  <title>Team hub · Kiteboarding St. Petersburg</title>
+  <meta name="description" content="Open the Kiteboarding St. Petersburg team, marketing, website and YouTube dashboards.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23071320'/%3E%3Cpath fill='%2353ead7' d='M5 33Q12 2 44 10Q20 11 5 33M9 36Q18 17 36 15Q27 23 26 31Q19 29 9 36'/%3E%3Cpath fill='white' d='M6 40C22 23 29 42 43 32C31 46 23 31 6 40'/%3E%3C/svg%3E">
+  <link rel="preload" href="skyway-sunset.webp" as="image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,1000&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #06111d;
+      --ice: #f5fafc;
+      --tide: #50ead8;
+      --muted: #aec0d0;
+      --rule: rgb(180 216 238 / .16);
+      --width: min(88%, 1240px);
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, h3, p { margin: 0 }
+    body {
+      background: var(--night);
+      color: var(--ice);
+      font: 500 1rem/1.5 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { color: var(--night); background: var(--tide) }
+    a { color: inherit; text-decoration: none; touch-action: manipulation }
+    a:focus-visible { outline: 3px solid #ffcb73; outline-offset: 5px }
+    svg { display: block; width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
+    .defs { position: absolute; width: 0; height: 0; overflow: hidden }
+    .frame { width: var(--width); margin-inline: auto }
+    .flex { display: flex; align-items: center }
+    .spread { justify-content: space-between }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      background: #071c2e;
+    }
+    .hero img, .hero::after {
+      position: absolute; inset: 0; z-index: -1;
+      width: 100%; height: 100%; object-fit: cover; object-position: 68% 48%;
+    }
+    .hero::after {
+      content: "";
+      background:
+        linear-gradient(180deg,rgba(2,13,25,.64), transparent 34%, transparent 74%, var(--night) 100%),
+        linear-gradient(90deg,rgba(2,15,28,.79),rgba(2,15,28,.40) 39%, transparent 65%);
+    }
+    .mast { height: 86px; border-bottom: 1px solid rgb(240 250 255 / .22) }
+    .logo { gap: 9px }
+    .mark { width: 50px; height: 44px; stroke: none; fill: var(--tide) }
+    .logotype { font-size: 2.12rem; letter-spacing: -.065em; font-weight: 1000; font-style: italic; line-height: 1; transform: skew(-4deg) }
+    .identity { gap: 20px }
+    .hub-name { text-transform: uppercase; font-size: .74rem; letter-spacing: .18em; font-weight: 700; padding: 4px 0 4px 20px; border-left: 1px solid #ffffff54 }
+    .utilities { gap: 26px; font-size: .9rem }
+    .time { gap: 9px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #061929 }
+    .time[hidden] { display: none }
+    .time svg { color: var(--tide) }
+    .time time { font-weight: 700 }
+    .site {
+      gap: 10px; padding: 10px 17px; border-radius: 99px;
+      border: 1px solid #ffffff69; background: #02142766; font-weight: 700;
+      transition: background-color .18s, border-color .18s;
+    }
+    .site svg { width: 17px; height: 17px; stroke-width: 2 }
+    .site:hover { background: #0a2035; border-color: var(--tide) }
+    .headline { display: flex; flex-direction: column; justify-content: center; min-height: clamp(305px,30vw,434px); padding-block: 44px 56px }
+    h1 {
+      color: white; font-size: clamp(3rem,6.65vw,6rem);
+      font-weight: 800; line-height: 1.005; letter-spacing: -.062em;
+      margin-left: -.05em;
+    }
+    h1 span { display: block; font-style: italic; color: var(--tide); letter-spacing: -.063em }
+    .place { gap: 7px; margin-top: 22px; font-weight: 600; color: #e2f1fa; font-size: .97rem }
+    .place svg { color: var(--tide); stroke-width: 2 }
+    main { padding-top: clamp(10px,1.5vw,24px); padding-bottom: clamp(32px,3vw,56px) }
+    .section-head { gap: 14px; margin-bottom: 21px; flex-wrap: wrap }
+    h2 { font-weight: 700; line-height: 1.2; font-size: clamp(1.5rem,2.1vw,2rem); letter-spacing: -.045em }
+    .access { gap: 8px; color: var(--muted); font-size: .875rem }
+    .access svg { width: 16px; height: 16px }
+    .grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(14px,1.5vw,22px) }
+    .team { --ink: 80 234 216 }
+    .marketing { --ink: 255 181 100 }
+    .website { --ink: 120 180 255 }
+    .youtube { --ink: 255 117 123 }
+    .card {
+      overflow: hidden; position: relative; isolation: isolate;
+      padding: clamp(20px,1.85vw,28px) clamp(19px,1.75vw,26px) 50px;
+      border-radius: 19px;
+      background: radial-gradient(ellipse at top left, rgb(var(--ink)/.075), transparent 64%), #0e1d2d;
+      border: 1px solid rgb(176 209 245 / .17);
+      transition: transform .23s, border-color .23s, background-color .23s;
+    }
+    .icon {
+      display: grid; place-items: center; width: 50px; height: 50px;
+      color: rgb(var(--ink)); background: rgb(var(--ink)/.10); border: 1px solid rgb(var(--ink)/.18);
+      border-radius: 15px;
+    }
+    .icon svg { height: 27px; width: 27px; stroke-width: 1.8 }
+    .arrow { color: #c5d7e7; width: 22px; height: 22px; transition: transform .23s, color .23s }
+    h3 { font-size: clamp(1.28rem,1.68vw,1.56rem); line-height: 1.16; letter-spacing: -.04em; font-weight: 700; margin-top: 20px }
+    .card p { font-size: clamp(.92rem,1.12vw,1rem); line-height: 1.5; color: #b7c8d8; margin-top: 9px; font-weight: 400; text-wrap: pretty }
+    .swell { position: absolute; width: 100%; height: 48px; z-index: -1; bottom: -3px; left: 0; color: rgb(var(--ink)/.33); stroke-width: 1; pointer-events: none; transition: transform .25s }
+    .marketing .swell, .youtube .swell { scale: -1 1 }
+    .card:focus-visible { border-color: rgb(var(--ink)) }
+    @media (hover:hover) {
+      .card:hover { transform: translateY(-4px); border-color: rgb(var(--ink)/.7); background-color: #122539 }
+      .card:hover .arrow { transform: translateX(4px); color: rgb(var(--ink)) }
+      .card:hover .swell { transform: translateY(-4px) }
+    }
+    footer { margin-top: auto; color: #9bb2c8; font-size: .88rem }
+    .foot { border-top: 1px solid var(--rule); padding-block: 22px 25px; gap: 14px; flex-wrap: wrap }
+    .credit { letter-spacing: -.025em; font-weight: 500 }
+    .credit b { color: #d6e4ef; font-weight: 700 }
+    .channel { gap: 9px; padding-block: 6px }
+    .channel:hover { color: var(--tide) }
+    .channel svg:last-child { width: 15px; height: 15px }
+    @media(max-width: 1020px) {
+      :root { --width: 90% }
+      .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px }
+      .headline { min-height: clamp(268px,32vw,310px) }
+      .mast { height: 75px }
+      .card { padding: 22px 24px 46px }
+      .card p { font-size: 1rem }
+      h3 { font-size: 1.42rem; margin-top: 17px }
+    }
+    @media(max-width: 760px) {
+      .utilities { gap: 16px }
+      .mast { height: 66px }
+      .logo { gap: 5px }
+      .mark { width: 39px; height: 36px }
+      .logotype { font-size: 1.72rem }
+      .identity { gap: 12px }
+      .hub-name { padding-left: 12px; font-size: .65rem; letter-spacing: .14em }
+      .time { display: none }
+      .site { padding: 8px 14px; gap: 8px; font-size: .85rem }
+      .grid { gap: 12px }
+      .card { padding: 19px 19px 44px }
+      .card p { font-size: .94rem }
+      .headline { min-height: 245px }
+      h1 { font-size: 6.8vw }
+      .place { font-size: .87rem; margin-top: 16px }
+      .hero img { object-position: 68% center }
+      .section-head { margin-bottom: 16px }
+      .access { font-size: .8rem; gap: 5px }
+      .access svg { width: 15px; height: 15px }
+    }
+    @media(max-width: 590px) {
+      .hero img { height: 83%; object-position: 89% center }
+      .hero::after {
+        background:
+          linear-gradient(180deg,#031323b3,transparent 28%,transparent 46%,rgba(6,17,29,.72) 65%,var(--night) 83%),
+          linear-gradient(90deg,#04182777,transparent 70%);
+      }
+      .headline { justify-content: end; min-height: clamp(302px,76vw,385px); padding: 0 0 25px }
+      h1 { font-size: clamp(2.42rem,10.8vw,3.55rem); text-shadow: 0 2px 15px #04152745 }
+      .place { margin-top: 13px }
+      .grid { grid-template-columns: 1fr }
+      .card {
+        padding: 19px 16px; display: grid; gap: 5px 15px;
+        grid-template-columns: auto 1fr auto; align-items: center;
+        border-radius: 16px;
+      }
+      .card-top { display: contents }
+      .card .icon { grid-area: 1/1/3/2; height: 46px; width: 46px; border-radius: 14px }
+      .card .arrow { grid-area: 1/3/3/4; width: 20px }
+      .card h3 { grid-area: 1/2; font-size: 1.17rem; margin: 0 }
+      .card p { grid-area: 2/2; margin: 0; font-size: .88rem; line-height: 1.4 }
+      .swell { display: none }
+      .section-head { gap: 6px }
+      .section-head h2 { font-size: 1.33rem }
+      .access { font-size: .75rem }
+      .foot { padding-block: 14px 19px; font-size: .8rem }
+      .channel { gap: 6px }
+    }
+    @media(max-width: 370px) {
+      .identity { gap: 8px }
+      .hub-name { padding-left: 8px; letter-spacing: .1em }
+      .card { gap: 5px 10px; padding: 16px 12px }
+      .card .icon { width: 39px; height: 39px }
+      .icon svg { width: 23px; height: 23px }
+      .site { font-size: .79rem; padding: 8px 10px }
+      .foot { font-size: .76rem }
+      .access { font-size: .72rem }
+      .section-head h2 { font-size: 1.2rem }
+    }
+    @media(prefers-reduced-motion: reduce) {
+      *, *::after { transition: none !important }
+      .card:hover, .card:hover .arrow, .card:hover .swell { transform: none }
+    }
+  </style>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5.5 5H19v13.5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3.5 12H20m-7-7 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path d="M12 4.5c-2.4 0-5.5.05-7.2.3-1.4.2-2.4 1.2-2.6 2.6-.4 2.6-.4 6.6 0 9.2.2 1.4 1.2 2.4 2.6 2.6 3.5.45 10.9.45 14.4 0 1.4-.2 2.4-1.2 2.6-2.6.4-2.6.4-6.6 0-9.2-.2-1.4-1.2-2.4-2.6-2.6-1.7-.25-4.8-.3-7.2-.3Z"/>
+      <path fill="currentColor" stroke="none" d="M10 8.45v7.1L16 12Z"/>
+    </symbol>
+    <symbol id="swell" viewBox="0 0 300 50" preserveAspectRatio="none">
+      <path opacity=".38" d="M-10 22C76 83 174-21 222 15S296 46 320 28"/>
+      <path opacity=".56" d="M-10 26C76 82 174-16 222 20S296 49 320 26"/>
+      <path opacity=".75" d="M-10 30C76 81 174-10 222 25S296 52 320 23"/>
+      <path d="M-10 34C76 80 174-4 222 30S296 55 320 20"/>
+      <path opacity=".75" d="M-10 38C76 79 174 2 222 35S296 58 320 17"/>
+      <path opacity=".56" d="M-10 42C76 78 174 8 222 40S296 61 320 14"/>
+      <path opacity=".38" d="M-10 46C76 77 174 14 222 45S296 64 320 11"/>
+    </symbol>
+  </svg>
+  <header class="hero">
+    <img alt="" src="skyway-sunset.webp" width="1983" height="793" fetchpriority="high">
+    <div class="mast frame flex spread">
+      <div class="identity flex">
+        <div class="logo flex">
+          <svg class="mark" viewBox="0 0 58 48" aria-hidden="true">
+            <path d="M2 37C8 12 31-1 57 5 35 5 14 17 2 37Z"/>
+            <path d="M9 36C17 21 33 11 49 9 40 13 34 20 31 29 23 27 16 30 9 36Z"/>
+            <path fill="#fff" d="M1 44C21 21 38 46 56 32 40 52 20 30 1 44Z"/>
+            <path d="M11 45C27 35 35 48 50 41 38 51 24 40 11 45Z"/>
+          </svg>
+          <span class="logotype">KSP</span>
+        </div>
+        <span class="hub-name">Team hub</span>
+      </div>
+      <div class="utilities flex">
+        <div class="time flex" id="time" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v6l4 2.2"/></svg>
+          <time id="local-time"></time>
+        </div>
+        <a class="site flex" href="https://kiteboardingstpetersburg.com/">Visit website<svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </div>
+    <div class="frame headline">
+      <h1>Kiteboarding <span>St. Petersburg</span></h1>
+      <div class="place flex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.65"/></svg>
+        Tampa Bay, Florida
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="section-head flex spread">
+      <h2 id="dashboards">Dashboards</h2>
+      <p class="access flex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11.5" rx="2.3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>
+        Access key required
+      </p>
+    </div>
+    <nav class="grid" aria-labelledby="dashboards">
+      <a class="card team" href="./">
+        <div class="card-top flex spread">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20v-1.8C2 15.6 5.1 14 9 14s7 1.6 7 4.2V20M16 4.3a3.5 3.5 0 0 1 0 6.5M18.6 14.7c2.3.6 3.4 1.8 3.4 3.5V20"/></svg>
+          </span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </div>
+        <h3>Team dashboard</h3>
+        <p>Manage lesson requests, student availability and bookings.</p>
+        <svg class="swell" aria-hidden="true"><use href="#swell"/></svg>
+      </a>
+      <a class="card marketing" href="marketing.html">
+        <div class="card-top flex spread">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-4m5 4v-7m5 7v-5m5 5v-9M3 10l6-5 5 3.5L21 2m-5 0h5v5"/></svg>
+          </span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </div>
+        <h3>Marketing</h3>
+        <p>Track leads, review campaigns and plan upcoming content.</p>
+        <svg class="swell" aria-hidden="true"><use href="#swell"/></svg>
+      </a>
+      <a class="card website" href="website.html">
+        <div class="card-top flex spread">
+          <span class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.25" ry="9.6"/><path d="M2.5 12h19"/></svg>
+          </span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </div>
+        <h3>Website analytics</h3>
+        <p>See where visitors come from and which pages drive leads.</p>
+        <svg class="swell" aria-hidden="true"><use href="#swell"/></svg>
+      </a>
+      <a class="card youtube" href="youtube.html">
+        <div class="card-top flex spread">
+          <span class="icon"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </div>
+        <h3>YouTube analytics</h3>
+        <p>Compare views, watch time and subscriber growth.</p>
+        <svg class="swell" aria-hidden="true"><use href="#swell"/></svg>
+      </a>
+    </nav>
+  </main>
+  <footer>
+    <div class="foot flex spread frame">
+      <span class="credit"><b>Mindstorms</b>Design</span>
+      <a class="channel flex" href="https://www.youtube.com/@KiteboardingStPetersburg/videos">
+        <svg aria-hidden="true"><use href="#play"/></svg>KSP on YouTube<svg aria-hidden="true"><use href="#out"/></svg>
+      </a>
+    </div>
+  </footer>
+  <script>
+    // St. Petersburg local time, including daylight saving time. The hub never reads dashboard keys.
+    const clock = document.getElementById('local-time');
+    const eastern = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+    });
+    function updateClock() {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = eastern.format(now);
+      document.getElementById('time').hidden = false;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+    document.addEventListener('visibilitychange', updateClock);
+  </script>
+</body>
+</html>
