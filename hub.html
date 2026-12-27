@@ -49,7 +49,7 @@
     }
     .hero img, .hero::after {
       position: absolute; inset: 0; z-index: -1;
-      width: 100%; height: 100%; object-fit: cover; object-position: 68% 48%;
+      width: 100%; height: 100%; object-fit: cover; object-position: 68% 42%;
     }
     .hero::after {
       content: "";
@@ -75,7 +75,7 @@
     }
     .site svg { width: 17px; height: 17px; stroke-width: 2 }
     .site:hover { background: #0a2035; border-color: var(--tide) }
-    .headline { display: flex; flex-direction: column; justify-content: center; min-height: clamp(305px,30vw,434px); padding-block: 44px 56px }
+    .headline { display: flex; flex-direction: column; justify-content: center; min-height: clamp(331px,30vw,540px); padding-block: 44px 56px }
     h1 {
       color: white; font-size: clamp(3rem,6.65vw,6rem);
       font-weight: 800; line-height: 1.005; letter-spacing: -.062em;
@@ -126,10 +126,17 @@
     .channel { gap: 9px; padding-block: 6px }
     .channel:hover { color: var(--tide) }
     .channel svg:last-child { width: 15px; height: 15px }
+    @media(min-width: 1921px) {
+      .hero { background-color: var(--night) }
+      .hero img {
+        margin-inline: auto; max-width: 1920px;
+        mask-image: linear-gradient(90deg, transparent, black 12%, black 92%, transparent);
+      }
+    }
     @media(max-width: 1020px) {
       :root { --width: 90% }
       .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px }
-      .headline { min-height: clamp(268px,32vw,310px) }
+      .headline { min-height: clamp(292px,32vw,310px) }
       .mast { height: 75px }
       .card { padding: 22px 24px 46px }
       .card p { font-size: 1rem }
@@ -194,6 +201,15 @@
       .foot { font-size: .76rem }
       .access { font-size: .72rem }
       .section-head h2 { font-size: 1.2rem }
+    }
+    @media(max-width: 350px) {
+      .logo { gap: 3px }
+      .logotype { font-size: 1.45rem }
+      .mark { width: 32px }
+      .site { gap: 5px; padding-inline: 9px }
+      .site svg { width: 14px; height: 14px }
+      .site, .hub-name { white-space: nowrap }
+      .mast { flex-wrap: wrap; height: auto; min-height: 66px; gap: 4px 0; padding-block: 8px }
     }
     @media(prefers-reduced-motion: reduce) {
       *, *::after { transition: none !important }
@@ -267,7 +283,7 @@
           <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
         </div>
         <h3>Team dashboard</h3>
-        <p>Manage lesson requests, student availability and bookings.</p>
+        <p>Manage lesson requests and check the calendar.</p>
         <svg class="swell" aria-hidden="true"><use href="#swell"/></svg>
       </a>
       <a class="card marketing" href="marketing.html">
@@ -278,7 +294,7 @@
           <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
         </div>
         <h3>Marketing</h3>
-        <p>Track leads, review campaigns and plan upcoming content.</p>
+        <p>Track leads, review bookings and plan content.</p>
         <svg class="swell" aria-hidden="true"><use href="#swell"/></svg>
       </a>
       <a class="card website" href="website.html">
