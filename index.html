@@ -261,67 +261,12 @@
   .manage-removed li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .manage-removed .btn { height: 30px; padding: 0 10px; }
 
-  /* Upcoming lessons (booked from the dashboard) */
-  .ev-list { list-style: none; margin: 0; padding: 0; }
-  .ev-list > li { padding: 10px 0; border-top: 1px solid var(--border); }
-  .ev-list > li:first-child { border-top: 0; }
-  .ev-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .ev-when { flex: none; width: 190px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .ev-who { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
-  .ev-who .muted { color: var(--muted); font-size: 13px; }
-  .ev-actions { display: flex; gap: 8px; }
-  .ev-actions .btn { height: 32px; padding: 0 12px; }
   .btn-danger { color: var(--danger); }
-  .ev-list .book-form { margin-top: 10px; }
   .ev-name { display: flex; align-items: center; gap: 8px; }
   .ev-name .field { height: 34px; width: 180px; }
-  #ev-msg { padding: 0 18px 12px; }
-
-  /* Calendar */
-  .cal-nav { display: flex; align-items: center; gap: 8px; }
-  .cal-title { font-size: 15px; font-weight: 600; min-width: 130px; text-align: center; }
   .cal-note { color: var(--muted); font-size: 13px; padding: 0 18px 12px; }
-  .cal { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .gcal { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
   .gcal iframe { display: block; width: 100%; height: 680px; border: 0; }
-  .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .cal-dow div { padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--border); }
-  .cal-dow .short { display: none; }
-  .cal-day {
-    min-width: 0; min-height: 104px; margin: 0; padding: 4px 4px 6px;
-    border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-    background: transparent; cursor: pointer; text-align: left;
-    display: flex; flex-direction: column; align-items: stretch; gap: 3px;
-  }
-  .cal-day:nth-child(7n) { border-right: 0; }
-  .cal-day:nth-last-child(-n+7) { border-bottom: 0; }
-  .cal-day:hover { background: var(--surface-2); }
-  .cal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .cal-day.out { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
-  .cal-day.out .cal-num { color: var(--muted); opacity: .7; }
-  .cal-day.today { background: var(--accent-soft); }
-  .cal-day.selected { box-shadow: inset 0 0 0 2px var(--accent); }
-  .cal-num {
-    align-self: flex-start; display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px;
-    border-radius: 999px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
-  }
-  .cal-day.today .cal-num { background: var(--accent); color: var(--on-accent); }
-  .chip {
-    display: block; min-width: 0; padding: 1px 6px; border-radius: 5px;
-    font-size: 11.5px; font-weight: 600; line-height: 18px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    background: var(--neutral-soft); color: var(--neutral);
-  }
-  .chip.info { background: var(--info-soft); color: var(--info); }
-  .chip.ok { background: var(--ok-soft); color: var(--ok); }
-  .chip.warn { background: var(--warn-soft); color: var(--warn); }
-  .chip.danger { background: var(--danger-soft); color: var(--danger); text-decoration: line-through; }
-  .chip.avail { background: var(--accent-soft); color: var(--accent); }
-  .chip.weekly { padding: 2px 6px; line-height: 15px; }
-  .chip.weekly span { display: block; overflow: hidden; text-overflow: ellipsis; }
-  .chip.weekly .chip-phone { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .chip-more { font-size: 11.5px; color: var(--muted); font-weight: 500; padding: 0 6px; }
-
   /* Instructor colors: .ic sets --ic / --ic-soft, .ic-<color> picks them */
   .ic { --ic: var(--neutral); --ic-soft: var(--neutral-soft); }
   .ic-green { --ic: var(--green); --ic-soft: var(--green-soft); }
@@ -330,8 +275,6 @@
   .ic-orange { --ic: var(--orange); --ic-soft: var(--orange-soft); }
   .ic-pink { --ic: var(--pink); --ic-soft: var(--pink-soft); }
   .ic-teal { --ic: var(--teal); --ic-soft: var(--teal-soft); }
-  .chip.ic { background: var(--ic-soft); color: var(--ic); }
-  .chip.ic.danger { opacity: .7; }
   .dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 999px; background: var(--ic); }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 18px 12px; color: var(--muted); font-size: 13px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -363,18 +306,6 @@
   .cnotes summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .cnotes .team-notes { margin-top: 6px; }
   .cnotes .note-form { margin-top: 8px; }
-  .detail { padding: 16px 0 0; }
-  .detail h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
-  .detail ul { list-style: none; margin: 0; padding: 0; }
-  .detail li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
-  .detail li:first-child { border-top: 0; }
-  .detail .when { flex: none; width: 84px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
-  .detail .who { flex: 1; min-width: 0; }
-  .detail .who strong { font-weight: 600; }
-  .detail .muted { color: var(--muted); }
-  .detail .contact { margin-top: 2px; font-size: 13px; }
-  .detail .empty { padding: 4px 0; text-align: left; }
-
   .footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 8px 0 24px; }
 
   /* Tablet */
@@ -395,35 +326,17 @@
     .req-grid { grid-template-columns: minmax(0, 1fr); }
     .panel-body { padding: 0 14px 14px; }
     .cal-note { padding: 0 14px 10px; }
-    .cal-dow div { padding: 6px 0; text-align: center; }
-    .cal-dow .long { display: none; }
-    .cal-dow .short { display: inline; }
-    .cal-day { min-height: 56px; padding: 3px 2px; align-items: center; }
-    .cal-num { align-self: center; min-width: 22px; height: 22px; font-size: 12px; }
-    /* Chips become small colored bars; tap the day to see who */
-    .chip { width: 100%; height: 4px; padding: 0; font-size: 0; line-height: 0; border-radius: 2px; text-decoration: none; }
-    .chip.info { background: var(--info); }
-    .chip.ok { background: var(--ok); }
-    .chip.warn { background: var(--warn); }
-    .chip.danger { background: var(--danger); opacity: .5; }
-    .chip:not(.info):not(.ok):not(.warn):not(.danger):not(.avail) { background: var(--neutral); }
-    .chip.avail { background: var(--accent); padding: 0; line-height: 0; }
-    .chip.weekly span { display: none; }
-    .chip-more { font-size: 10px; padding: 0; line-height: 1; }
-    .chip.ic { background: var(--ic); padding: 0; line-height: 0; }
     .legend { padding: 0 14px 10px; }
     .avail-grid { grid-template-columns: minmax(0, 1fr); }
     .gcal iframe { height: 560px; }
-    .ev-when { width: 100%; }
     .ev-name .field { width: 140px; }
-    #ev-msg { padding: 0 14px 10px; }
-    .detail .when { width: 78px; }
     .brand h1 { font-size: 17px; }
     .actions { width: 100%; }
     .actions .updated { flex: 1; }
   }
 </style>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="schedule.css?v=1">
 </head>
 <body>
 
@@ -478,7 +391,7 @@
 
   <div class="banner" id="demo-banner" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-    <span>Demo mode: this is sample data, not your real spreadsheet.</span>
+    <span>Demo mode · Sample lessons and wind. Changes stay in this tab.</span>
   </div>
   <div class="banner error" id="error-banner" role="alert" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
@@ -487,57 +400,92 @@
 
   <section class="kpis" id="kpis" aria-label="Summary"></section>
 
-  <section class="panel" aria-labelledby="gcal-h" id="gcal-panel" hidden>
-    <div class="panel-head">
-      <h2 id="gcal-h">Lesson calendar</h2>
-      <a class="btn" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Open in Google Calendar</a>
-    </div>
-    <div class="cal-note">From the team Google Calendar. If it looks empty, sign in to Google with an account the calendar is shared with.</div>
-    <div class="panel-body"><div class="gcal" id="gcal"></div></div>
-  </section>
-
-  <section class="panel" aria-labelledby="cal-h" id="cal-panel">
-    <div class="panel-head">
-      <h2 id="cal-h">Lesson calendar</h2>
-      <div class="cal-nav">
-        <button class="btn btn-icon" type="button" id="cal-prev" aria-label="Previous month">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-        <span class="cal-title" id="cal-title" aria-live="polite"></span>
-        <button class="btn btn-icon" type="button" id="cal-next" aria-label="Next month">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-        <button class="btn" type="button" id="cal-today">Today</button>
+  <section id="schedule" class="panel" aria-labelledby="schedule-title" hidden>
+    <div class="sched-top">
+      <div class="sched-title">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-14 5h3m3 0h4"/></svg>
+        <h2 id="schedule-title">Lesson calendar</h2>
       </div>
+      <div id="sched-views" role="group" aria-label="Calendar view">
+        <button data-view="day">Day</button><button data-view="week">Week</button><button data-view="month">Month</button><button data-view="agenda">Agenda</button>
+      </div>
+      <button class="btn btn-primary" id="sched-new"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>New lesson</button>
     </div>
-    <div class="cal-note" id="cal-note"></div>
-    <div class="legend" id="cal-legend" hidden></div>
-    <div class="panel-body">
-      <div class="cal">
-        <div class="cal-dow" aria-hidden="true">
-          <div><span class="long">Sun</span><span class="short">S</span></div>
-          <div><span class="long">Mon</span><span class="short">M</span></div>
-          <div><span class="long">Tue</span><span class="short">T</span></div>
-          <div><span class="long">Wed</span><span class="short">W</span></div>
-          <div><span class="long">Thu</span><span class="short">T</span></div>
-          <div><span class="long">Fri</span><span class="short">F</span></div>
-          <div><span class="long">Sat</span><span class="short">S</span></div>
+    <div class="sched-tools">
+      <div class="sched-dates">
+        <button class="btn" id="sched-today">Today</button>
+        <button class="btn btn-icon" data-step="-1" aria-label="Previous period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button class="btn btn-icon" data-step="1" aria-label="Next period"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <label class="sched-jump"><span id="sched-range" aria-live="polite"></span>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          <input type="date" id="sched-jump" aria-label="Jump to date">
+        </label>
+      </div>
+      <div id="sched-team" role="group" aria-label="Filter by instructor"></div>
+    </div>
+    <div id="sched-msg" role="status" hidden></div>
+    <div class="sched-layout">
+      <div class="sched-main">
+        <div id="sched-grid" tabindex="0" role="region" aria-label="Lesson schedule"></div>
+        <div class="sched-caption"><span id="sched-total"></span><span id="sched-hint"></span></div>
+      </div>
+      <aside class="sched-aside" aria-label="Planning for selected date">
+        <div class="sched-info">
+          <div class="sched-kicker" id="sched-date"></div>
+          <div class="sched-wind">
+            <div class="sched-wind-top">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg>
+              <strong>Wind</strong><select id="sched-spot" aria-label="Wind forecast location"></select>
+            </div>
+            <div id="sched-wind" aria-live="polite"></div>
+          </div>
         </div>
-        <div class="cal-grid" id="cal-grid"></div>
+        <div class="sched-students">
+          <h3>Available students <span id="sched-count"></span></h3>
+          <div id="sched-students"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="sched-foot">
+      <span id="sched-scope"></span>
+      <button type="button" id="sched-google" aria-expanded="false" aria-controls="gcal-panel">View Google calendars</button>
+    </div>
+    <div id="gcal-panel" hidden>
+      <div class="sched-foot">Sign in to a Google account with access to the team calendars.
+        <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Open in Google Calendar ↗</a>
       </div>
-      <div class="detail" id="cal-detail" aria-live="polite"></div>
+      <div class="gcal" id="gcal"></div>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="ev-h" id="ev-panel" hidden>
-    <div class="panel-head">
-      <h2 id="ev-h">Upcoming lessons<span class="count" id="ev-count"></span></h2>
-      <label class="ev-name"><span class="brand-sub">Your name</span><input class="field by" id="ev-by" list="team-names" maxlength="60" autocomplete="off"></label>
-    </div>
-    <div class="cal-note">Lessons added with <b>Add to calendar</b>. Change or delete them here. Anything else on the calendars is changed in Google Calendar.</div>
-    <div class="team-msg" id="ev-msg" role="status"></div>
-    <div class="panel-body"><ul class="ev-list" id="ev-list"></ul></div>
-  </section>
+  <dialog id="sched-dialog" aria-labelledby="sched-form-title">
+    <form id="sched-form" autocomplete="off">
+      <div class="sched-dialog-head"><h2 id="sched-form-title">New lesson</h2>
+        <button type="button" class="btn btn-icon" data-dismiss aria-label="Close">×</button>
+      </div>
+      <fieldset>
+        <label id="sched-picker">Student<select class="field" name="student" required></select></label>
+        <button type="button" id="sched-add-client">+ Add a new client</button>
+        <div id="sched-student"></div>
+        <div class="sched-fields">
+          <label>Date<input class="field" type="date" name="date" required></label>
+          <label>Start time (ET)<input class="field" type="time" name="time" required></label>
+          <label>Length<select class="field" name="minutes" required></select></label>
+          <label>Instructor<select class="field" name="instructor" required></select></label>
+          <label>Launch spot<select class="field" name="spot"></select></label>
+          <label>Lesson status<select class="field" name="status"><option>Scheduled</option><option>Wind hold</option></select></label>
+        </div>
+        <div id="sched-check" aria-live="polite"></div>
+        <label>Your name<input class="field" name="by" list="team-names" maxlength="60" required placeholder="Who’s scheduling?"></label>
+      </fieldset>
+      <div role="alert" id="sched-error"></div>
+      <div class="sched-dialog-foot">
+        <button type="button" class="btn btn-danger" id="sched-remove">Delete</button>
+        <button type="button" class="btn" data-dismiss>Cancel</button>
+        <button class="btn btn-primary" id="sched-save">Book lesson</button>
+      </div>
+    </form>
+  </dialog>
 
   <section class="panel" aria-labelledby="avail-h" id="avail-panel" hidden>
     <div class="panel-head"><h2 id="avail-h">Student availability<span class="count" id="avail-count"></span></h2>
@@ -595,6 +543,7 @@
   <div class="footer">Lesson requests come from the team Google Sheet. Press Refresh to see new ones.</div>
 </div>
 
+<script src="schedule.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -608,11 +557,7 @@
   const INSTRUCTOR_COLORS = { brad: 'green', anthony: 'blue', nate: 'purple' };
   const IC_PALETTE = ['green', 'blue', 'purple', 'orange', 'pink', 'teal'];
 
-  // Google Calendars to show instead of the built-in lesson calendar, one
-  // per instructor. Paste each Calendar ID between the quotes (Google
-  // Calendar > Settings > the calendar's name > Integrate calendar). Each
-  // shows in that instructor's color above. With every ID blank, the
-  // built-in calendar shows instead.
+  // Optional view of all Google events, including appointments made outside the dashboard.
   const GOOGLE_CALENDARS = {
     Brad: '0ceee340ec4dce683454a4b150ca1fabc7fab4ad747dfbcd71f8fd66938ed6bd@group.calendar.google.com',
     Anthony: 'info@kiteboardingstpetersburg.com',
@@ -634,7 +579,7 @@
   const DEMO = params.has('demo') || !API_READY;
 
   const $ = (id) => document.getElementById(id);
-  const state = { data: null, model: null, view: null, selected: null, loading: false, drafts: {}, msgs: {}, saving: {}, clientOpen: {}, giftEdit: {}, book: {}, evEdit: {}, evBusy: null, demoEvents: null, manage: null, addDraft: {}, addSig: '', manageMsg: null, manageBusy: false };
+  const state = { data: null, model: null, loading: false, drafts: {}, msgs: {}, saving: {}, clientOpen: {}, giftEdit: {}, demoEvents: null, manage: null, addDraft: {}, addSig: '', manageMsg: null, manageBusy: false };
   let memKey = '';
 
   // ---------- Storage (every call guarded) ----------
@@ -648,7 +593,7 @@
     get() { try { return localStorage.getItem(NAME_STORAGE) || ''; } catch (e) { return ''; } },
     set(v) { try { localStorage.setItem(NAME_STORAGE, v); } catch (e) { /* ignore */ } }
   };
-  let myName = nameStore.get();
+  let myName = DEMO ? '' : nameStore.get();
 
   // ---------- Helpers ----------
   function esc(v) {
@@ -1106,8 +1051,6 @@
     f.loading = 'lazy';
     f.src = 'https://calendar.google.com/calendar/embed?' + q;
     $('gcal').appendChild(f);
-    $('gcal-panel').hidden = false;
-    $('cal-panel').hidden = true;
   }
 
   // ---------- Rendering ----------
@@ -1116,9 +1059,7 @@
     if (!m) return;
     $('updated').textContent = m.updated ? 'Updated ' + fmtDay(m.updated) + ', ' + fmtTime(m.updated) : '';
     renderKpis();
-    showGoogleCalendar();
-    renderCalendar();
-    renderEvents();
+    scheduler.render();
     renderAvailability();
     renderStatusFilter();
     renderManage();
@@ -1221,7 +1162,7 @@
       '<div class="team-row"><span class="team-lbl">Client</span>' + clientSeg(l, off) + '</div>' +
       (state.model.instCol ? '<div class="team-row"><span class="team-lbl">Instructor</span>' + instSelect(l, off) + '</div>' : '') +
       '<div class="team-row gift-row"><span class="team-lbl">Gift card</span>' + giftHtml(l, off, l.id) + '</div>' +
-      (l.teamNotes ? '<div class="team-notes"><b>Team notes</b>\n' + esc(l.teamNotes) + '</div>' : '') +
+      (l.teamNotes ? '<div class="team-notes"><b>Team notes</b>\n' + esc(scheduler.cleanNotes(l.teamNotes)) + '</div>' : '') +
       '<form class="note-form">' +
       '<textarea name="note" maxlength="2000" placeholder="Leave a note for the team" aria-label="' + esc('Note about ' + (l.name || 'this student')) + '"' + off + '>' +
       esc(state.drafts[l.id] || '') + '</textarea>' +
@@ -1233,77 +1174,9 @@
       '</div>';
   }
 
-  // "Add to calendar": books the lesson on an instructor's Google Calendar.
-  const BOOK_LENGTHS = [[60, '1 hr'], [90, '1.5 hrs'], [120, '2 hrs'], [180, '3 hrs'], [240, '4 hrs']];
-  function bookDefaults(l) {
-    const cals = state.model.calendars;
-    const inst = cals.find((n) => instKey(n) === instKey(l.instructor || '')) || '';
-    const d = parseDate(l.date);
-    const t = lessonTime(l.date, l.time);
-    const hrs = String(l.type || '').match(/(\d+(?:\.\d+)?)\s*(?:hrs?|hours?)\b/i);
-    const mins = hrs ? Math.round(+hrs[1] * 60) : 120;
-    return {
-      open: true,
-      instructor: inst,
-      date: d && startOfDay(d) >= startOfDay(new Date()) ? dayKey(d) : '',
-      time: t.exact ? pad(Math.floor(t.mins / 60)) + ':' + pad(t.mins % 60) : '09:00',
-      mins: String(BOOK_LENGTHS.some((x) => x[0] === mins) ? mins : 120)
-    };
-  }
   function bookHtml(l) {
-    const cals = state.model.calendars;
-    if (!cals.length || !isOpen(l.status)) return '';
-    const b = state.book[l.id];
-    const msg = b && b.msg;
-    const msgHtml = msg ? '<div class="team-msg' + (msg.error ? ' error' : '') + '" role="status">' + esc(msg.text) + '</div>' : '';
-    if (!b || !b.open) {
-      return '<div class="book"><button class="btn" type="button" data-book="open">Add to calendar</button>' + msgHtml + '</div>';
-    }
-    const off = b.busy ? ' disabled' : '';
-    const opt = (v, label, cur) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(label) + '</option>';
-    return '<div class="book"><form class="book-form">' +
-      '<div class="book-grid">' +
-      '<label>Instructor<select class="field" name="instructor"' + off + '>' + opt('', 'Pick one', b.instructor) +
-        cals.map((n) => opt(n, n, b.instructor)).join('') + '</select></label>' +
-      '<label>Length<select class="field" name="mins"' + off + '>' + BOOK_LENGTHS.map((x) => opt(x[0], x[1], b.mins)).join('') + '</select></label>' +
-      '<label>Date<input class="field" type="date" name="date" value="' + esc(b.date) + '"' + off + '></label>' +
-      '<label>Start time<input class="field" type="time" name="time" step="900" value="' + esc(b.time) + '"' + off + '></label>' +
-      '</div>' +
-      '<div class="note-actions"><button class="btn btn-primary" type="submit"' + off + '>' + (b.busy ? 'Adding…' : 'Add to calendar') + '</button>' +
-      '<button class="btn" type="button" data-book="cancel"' + off + '>Cancel</button></div>' +
-      '</form>' + msgHtml + '</div>';
-  }
-
-  async function bookLesson(id) {
-    const l = state.model && state.model.byId[id];
-    const b = state.book[id];
-    if (!l || !b || b.busy) return;
-    const fail = (text) => { b.msg = { text, error: true }; renderKeepFocus(); };
-    if (!b.instructor) return fail('Pick an instructor.');
-    if (!b.date) return fail('Pick a date.');
-    if (!b.time) return fail('Pick a start time.');
-    if (!myName.trim()) return fail('Type your name in the box next to Add note first, so the team knows who booked it.');
-    b.busy = true;
-    b.msg = { text: 'Adding to ' + b.instructor + '’s calendar…' };
-    renderKeepFocus();
-    try {
-      let json;
-      if (DEMO) {
-        json = demoCalendar('book', { id: l.id, student: l.name, instructor: b.instructor, date: b.date, start: b.time, minutes: b.mins });
-      } else {
-        json = await calendarCall({ action: 'book', id: l.id, student: l.name || 'Student', by: myName.trim(),
-          instructor: b.instructor, date: b.date, start: b.time, minutes: b.mins, phone: l.phone, email: l.email, lesson: l.type });
-        if (!json.booked) throw new Error('Adding to the calendar needs the updated Apps Script. See the README.');
-        if (json.record) l.teamNotes = json.record.notes ? String(json.record.notes) : l.teamNotes;
-      }
-      if (Array.isArray(json.events)) state.model.events = json.events;
-      state.book[id] = { msg: { text: 'Added to ' + json.booked.instructor + '’s calendar: ' + json.booked.when + '.' } };
-      reloadGoogleCalendar();
-    } catch (err) {
-      b.busy = false;
-      b.msg = { text: err.message || 'Couldn’t add it to the calendar.', error: true };
-    }
-    if (state.model && state.model.byId[id] === l) renderKeepFocus();
+    if (!state.model.calendars.length || !isOpen(l.status) || !isActive(l)) return '';
+    return '<div class="book"><button type="button" class="btn" data-book="open">Add to calendar</button></div>';
   }
 
   // Saves through the same web app: GET ...&action=save. Using doGet keeps
@@ -1331,7 +1204,7 @@
     if ('gift' in patch) q.set('gift', String(patch.gift));
     if ('giftUsed' in patch) q.set('giftused', String(patch.giftUsed));
     if ('giftUse' in patch) q.set('giftuse', String(patch.giftUse));
-    const res = await fetch(API_URL.trim() + (API_URL.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { cache: 'no-store' });
+    const res = await fetch(API_URL.trim() + (API_URL.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { cache: 'no-store', signal: AbortSignal.timeout?.(45000) });
     let json;
     try { json = JSON.parse(await res.text()); } catch (e) { throw new Error('Couldn’t save. Check your connection and try again.'); }
     if (json.error === 'unauthorized') throw new Error('The access key no longer works. Click Lock and enter the new key.');
@@ -1623,7 +1496,7 @@
   // Calendar writes go through the same web app as notes (GET ...&action=...).
   async function calendarCall(params) {
     const q = new URLSearchParams(Object.assign({ key: getKey() }, params));
-    const res = await fetch(API_URL.trim() + (API_URL.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { cache: 'no-store' });
+    const res = await fetch(API_URL.trim() + (API_URL.indexOf('?') >= 0 ? '&' : '?') + q.toString(), { cache: 'no-store', signal: AbortSignal.timeout?.(45000) });
     let json;
     try { json = JSON.parse(await res.text()); } catch (e) {
       throw new Error('Couldn’t reach the calendar. Check your connection, then look in Google Calendar before trying again.');
@@ -1656,129 +1529,14 @@
     return { ok: true, events: list.slice(), booked: d && { instructor: p.instructor, when: whenLabel(d) }, moved: d && { instructor: p.to, when: whenLabel(d) } };
   }
 
-  // ---------- Upcoming lessons ----------
-  function renderEvents() {
-    const m = state.model;
-    const show = m.calendars.length > 0;
-    $('ev-panel').hidden = !show;
-    if (!show) return;
-    if (document.activeElement !== $('ev-by')) $('ev-by').value = myName;
-    const today = startOfDay(new Date());
-    const list = m.events.filter((e) => { const d = parseDate(e.start); return d && d >= today; });
-    $('ev-count').textContent = String(list.length);
-    const msg = state.evMsg;
-    $('ev-msg').textContent = msg ? msg.text : '';
-    $('ev-msg').className = 'team-msg' + (msg && msg.error ? ' error' : '');
-    if (!list.length) {
-      $('ev-list').innerHTML = '<li class="empty">No upcoming lessons yet. Use <b>Add to calendar</b> on a request below.</li>';
-      return;
-    }
-    const opt = (v, label, cur) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(label) + '</option>';
-    $('ev-list').innerHTML = list.map((e) => {
-      const d = parseDate(e.start);
-      const busy = state.evBusy === e.event;
-      const off = state.evBusy ? ' disabled' : '';
-      const ed = state.evEdit[e.event];
-      const l = m.byId[e.id];
-      const who = { instructor: e.instructor };
-      let html = '<li data-event="' + esc(e.event) + '"><div class="ev-row">' +
-        '<span class="ev-when">' + esc(whenLabel(d)) + '</span>' +
-        '<span class="ev-who"><strong>' + esc(e.student || (l && l.name) || 'Lesson') + '</strong>' +
-        '<div class="muted"><span class="inst ' + icClass(who) + '"><i class="dot"></i>' + esc(e.instructor) + '</span> · ' + esc(lengthLabel(e.minutes)) +
-        (l && l.phone ? ' · ' + phoneLink(l.phone) : '') + '</div></span>' +
-        '<span class="ev-actions">' + (ed ? '' : '<button class="btn" type="button" data-ev="edit"' + off + '>Edit</button>') +
-        '<button class="btn btn-danger" type="button" data-ev="delete"' + off + '>' + (busy && !ed ? 'Deleting…' : 'Delete') + '</button></span></div>';
-      if (ed) {
-        html += '<form class="book-form ev-form"><div class="book-grid">' +
-          '<label>Instructor<select class="field" name="instructor"' + off + '>' + m.calendars.map((n) => opt(n, n, ed.instructor)).join('') + '</select></label>' +
-          '<label>Length<select class="field" name="mins"' + off + '>' +
-            (BOOK_LENGTHS.some((x) => String(x[0]) === String(ed.mins)) ? '' : opt(ed.mins, lengthLabel(+ed.mins), ed.mins)) +
-            BOOK_LENGTHS.map((x) => opt(x[0], x[1], ed.mins)).join('') + '</select></label>' +
-          '<label>Date<input class="field" type="date" name="date" value="' + esc(ed.date) + '"' + off + '></label>' +
-          '<label>Start time<input class="field" type="time" name="time" step="900" value="' + esc(ed.time) + '"' + off + '></label>' +
-          '</div><div class="note-actions"><button class="btn btn-primary" type="submit"' + off + '>' + (busy ? 'Saving…' : 'Save changes') + '</button>' +
-          '<button class="btn" type="button" data-ev="cancel"' + off + '>Cancel</button></div></form>';
-      }
-      return html + '</li>';
-    }).join('');
+  function syncName(value) {
+    myName = value;
+    if (!DEMO) nameStore.set(value.trim());
+    document.querySelectorAll('.note-form .by, #manage-by').forEach((f) => {
+      if (f !== document.activeElement) f.value = value;
+    });
   }
-
-  async function changeEvent(eventId, action) {
-    const m = state.model;
-    const e = m.events.find((x) => x.event === eventId);
-    if (!e || state.evBusy) return;
-    const ed = state.evEdit[eventId];
-    const fail = (text) => { state.evMsg = { text, error: true }; renderEvents(); };
-    if (!myName.trim()) { fail('Type your name in the box at the top of Upcoming lessons first.'); $('ev-by').focus(); return; }
-    if (action === 'move' && (!ed.date || !ed.time)) return fail('Pick a date and start time.');
-    const what = (e.student || 'this') + '’s lesson on ' + whenLabel(parseDate(e.start)) + ' from ' + e.instructor + '’s calendar';
-    if (action === 'unbook' && !window.confirm('Delete ' + what + '?')) return;
-    state.evBusy = eventId;
-    state.evMsg = { text: action === 'unbook' ? 'Deleting…' : 'Saving…' };
-    renderEvents();
-    try {
-      const p = { event: eventId, instructor: e.instructor };
-      if (action === 'move') Object.assign(p, { to: ed.instructor, date: ed.date, start: ed.time, minutes: ed.mins });
-      const json = DEMO ? demoCalendar(action, p) : await calendarCall(Object.assign({ action, by: myName.trim() }, p));
-      if (!Array.isArray(json.events)) throw new Error('Changing lessons needs the updated Apps Script. See the README.');
-      m.events = json.events;
-      const l = m.byId[e.id];
-      if (l && json.record) l.teamNotes = json.record.notes ? String(json.record.notes) : l.teamNotes;
-      delete state.evEdit[eventId];
-      state.evMsg = { text: action === 'unbook' ? 'Deleted ' + what + '.'
-        : 'Saved: ' + (e.student || 'Lesson') + ' is now ' + json.moved.when + ' with ' + json.moved.instructor + '.' };
-      reloadGoogleCalendar();
-    } catch (err) {
-      state.evMsg = { text: err.message || 'Couldn’t change the calendar.', error: true };
-    } finally {
-      state.evBusy = null;
-      if (state.model === m) renderKeepFocus();
-    }
-  }
-
-  $('ev-list').addEventListener('click', (ev) => {
-    const btn = ev.target.closest('[data-ev]');
-    const li = btn && btn.closest('[data-event]');
-    if (!li || !state.model || btn.disabled) return;
-    const id = li.dataset.event;
-    const e = state.model.events.find((x) => x.event === id);
-    if (!e) return;
-    if (btn.dataset.ev === 'edit') {
-      const d = parseDate(e.start);
-      state.evEdit[id] = { instructor: e.instructor, mins: String(e.minutes), date: dayKey(d), time: pad(d.getHours()) + ':' + pad(d.getMinutes()) };
-      state.evMsg = null;
-      renderEvents();
-    } else if (btn.dataset.ev === 'cancel') {
-      delete state.evEdit[id];
-      renderEvents();
-    } else if (btn.dataset.ev === 'delete') {
-      changeEvent(id, 'unbook');
-    }
-  });
-  const evField = (ev) => {
-    const li = ev.target.closest('[data-event]');
-    const ed = li && state.evEdit[li.dataset.event];
-    if (ed && ev.target.name) ed[ev.target.name] = ev.target.value;
-  };
-  $('ev-list').addEventListener('input', evField);
-  $('ev-list').addEventListener('change', evField);
-  $('ev-list').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const li = ev.target.closest('[data-event]');
-    if (li) changeEvent(li.dataset.event, 'move');
-  });
-  $('ev-by').addEventListener('input', (ev) => {
-    myName = ev.target.value;
-    nameStore.set(myName.trim());
-    document.querySelectorAll('.note-form .by').forEach((f) => { f.value = myName; });
-    $('manage-by').value = myName;
-  });
-  $('manage-by').addEventListener('input', (ev) => {
-    myName = ev.target.value;
-    nameStore.set(myName.trim());
-    document.querySelectorAll('.note-form .by').forEach((f) => { f.value = myName; });
-    $('ev-by').value = myName;
-  });
+  $('manage-by').addEventListener('input', (ev) => syncName(ev.target.value));
   const openManage = (which) => {
     if (!state.model) return;
     state.manage = state.manage === which ? null : which;
@@ -1804,26 +1562,6 @@
     if (!id) { state.manageMsg = { text: 'Pick the client to remove.', error: true }; renderManage(); $('remove-pick').focus(); return; }
     setRemoved(id, true);
   });
-
-  // ---------- Calendar ----------
-  const MAX_CHIPS = 3;
-
-  function goToToday() {
-    const t = new Date();
-    state.view = { y: t.getFullYear(), m: t.getMonth() };
-    state.selected = dayKey(t);
-  }
-  function shiftMonth(n) {
-    const d = new Date(state.view.y, state.view.m + n, 1);
-    state.view = { y: d.getFullYear(), m: d.getMonth() };
-    // Keep the selection inside the month being shown.
-    const sel = parseDate(state.selected);
-    if (!sel || sel.getMonth() !== d.getMonth() || sel.getFullYear() !== d.getFullYear()) {
-      const t = new Date();
-      state.selected = t.getMonth() === d.getMonth() && t.getFullYear() === d.getFullYear() ? dayKey(t) : dayKey(d);
-    }
-    renderCalendar();
-  }
 
   // ---------- Student availability ----------
   // "Show students of": All instructors, one instructor, or No instructor yet.
@@ -1918,7 +1656,7 @@
       .filter((l) => (l.client === 'Complete') === grad)
       .sort((a, b) => isOpen(b.status) - isOpen(a.status) || a.name.localeCompare(b.name));
     $('clients-count').textContent = String(list.length);
-    const today = startOfDay(new Date());
+    const today = scheduler.today();
     $('clients-list').innerHTML = list.length ? list.map((l) => {
       const contact = [];
       if (l.phone) contact.push(phoneLink(l.phone, true));
@@ -1966,7 +1704,7 @@
     const open = state.clientOpen[l.id] || state.drafts[key] || (msg && msg.error);
     return '<details class="team cnotes" data-id="' + esc(l.id) + '" data-key="' + esc(key) + '"' + (open ? ' open' : '') + '>' +
       '<summary>' + (l.teamNotes ? 'Notes' + (count ? ' (' + count + ')' : '') : 'Add a note') + '</summary>' +
-      (l.teamNotes ? '<div class="team-notes">' + esc(l.teamNotes) + '</div>' : '') +
+      (l.teamNotes ? '<div class="team-notes">' + esc(scheduler.cleanNotes(l.teamNotes)) + '</div>' : '') +
       '<form class="note-form">' +
       '<textarea name="note" maxlength="2000" placeholder="Leave a note about this client" aria-label="' + esc('Note about ' + (l.name || 'this client')) + '"' + off + '>' +
       esc(state.drafts[key] || '') + '</textarea>' +
@@ -2000,110 +1738,13 @@
     if (state.model) renderAvailability();
   });
 
-  // Requests dated for this day, then (today onward) people available on its weekday.
-  function dayItems(d) {
-    const m = state.model;
-    const k = dayKey(d);
-    // Complete clients are left off the calendar.
-    const dated = (m.days[k] || []).filter((e) => isActive(e.lesson));
-    if (startOfDay(d) < startOfDay(new Date())) return dated;
-    const avail = m.weekly[d.getDay()].filter((e) => isActive(e.lesson) && !dated.some((x) => x.lesson === e.lesson));
-    return dated.concat(avail);
-  }
-
-  function chipHtml(e) {
-    const l = e.lesson;
-    const byInst = !!state.model.instCol;
-    if (!e.weekly) {
-      const tone = statusTone(l.status);
-      const cls = byInst ? icClass(l) + (tone === 'danger' ? ' danger' : '') : tone;
-      return '<span class="chip ' + cls + '">' + esc(chipText(e)) + '</span>';
-    }
-    return '<span class="chip weekly ' + (byInst ? icClass(l) : 'avail') + '"><span>' + esc((e.exact ? fmtShortTime(e.mins) + ' ' : '') + (l.name || 'Unnamed')) + '</span>' +
-      (l.phone ? '<span class="chip-phone">' + esc(fmtPhone(l.phone)) + '</span>' : '') + '</span>';
-  }
-
-  function chipText(e) {
-    const name = e.lesson.name || 'Unnamed';
-    const first = name.split(/\s+/)[0];
-    const time = e.exact ? fmtShortTime(e.mins) + ' ' : '';
-    return (e.alt ? '2nd: ' : '') + time + first;
-  }
-  function fmtShortTime(mins) {
-    const h = Math.floor(mins / 60), mi = mins % 60;
-    return ((h % 12) || 12) + (mi ? ':' + pad(mi) : '') + (h < 12 ? 'a' : 'p');
-  }
-
-  function renderCalendar() {
-    const m = state.model;
-    if (!state.view) goToToday();
-    const y = state.view.y, mo = state.view.m;
-    const first = new Date(y, mo, 1);
-    const last = new Date(y, mo + 1, 0);
-    const gridStart = addDays(first, -first.getDay());
-    const gridEnd = addDays(last, 6 - last.getDay());
-    const todayK = dayKey(new Date());
-
-    $('cal-title').textContent = fmt(first, { month: 'long', year: 'numeric' });
-
-    let html = '';
-    for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) {
-      const k = dayKey(d);
-      const items = dayItems(d);
-      const cls = ['cal-day'];
-      if (d.getMonth() !== mo) cls.push('out');
-      if (k === todayK) cls.push('today');
-      if (k === state.selected) cls.push('selected');
-      const label = fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }) +
-        (items.length ? ', ' + items.length + (items.length === 1 ? ' person' : ' people') : '');
-      html += '<button type="button" class="' + cls.join(' ') + '" data-day="' + k + '" aria-pressed="' + (k === state.selected) +
-        '" aria-label="' + esc(label) + '"><span class="cal-num">' + d.getDate() + '</span>' +
-        items.slice(0, MAX_CHIPS).map(chipHtml).join('') +
-        (items.length > MAX_CHIPS ? '<span class="chip-more">+' + (items.length - MAX_CHIPS) + ' more</span>' : '') +
-        '</button>';
-    }
-    $('cal-grid').innerHTML = html;
-
-    const parts = [];
-    if (m.dateCol) parts.push('Requests sit on their “' + m.dateCol + '”' + (m.timeCol ? ' at their “' + m.timeCol + '”' : '') + '.');
-    if (m.availCol) parts.push((m.instCol ? 'Entries showing a phone number' : 'Teal entries') + ' are people available on that weekday, from their “' + m.availCol + '”.');
-    if (m.instCol) parts.push('Colors show each student’s instructor.');
-    let note = '';
-    if (parts.length) {
-      note = parts.join(' ') + ' Tap a day to see names and numbers.';
-      if (m.undated) note += ' ' + m.undated + (m.undated === 1 ? ' request has' : ' requests have') + ' no date or weekday the calendar can read.';
-    } else if (m.lessons.length) {
-      note = 'No date or availability column found on the Lesson Requests tab, so nothing can go on the calendar yet.';
-    }
-    $('cal-note').textContent = note;
-    $('cal-note').hidden = !note;
-    $('cal-legend').innerHTML = m.instCol ? legendHtml() : '';
-    $('cal-legend').hidden = !m.instCol;
-    renderDetail();
-  }
-
-  function renderDetail() {
-    const d = parseDate(state.selected);
-    const items = dayItems(d);
-    const title = fmt(d, { weekday: 'long', month: 'long', day: 'numeric', year: d.getFullYear() !== thisYear ? 'numeric' : undefined });
-    $('cal-detail').innerHTML = '<h3>' + esc(title) + '</h3>' + (items.length
-      ? '<ul>' + items.map((e) => {
-          const l = e.lesson;
-          const contact = [];
-          if (l.phone) contact.push(phoneLink(l.phone, true));
-          if (l.email) contact.push(mailLink(l.email, true));
-          const sub = [e.alt ? 'Second-choice date' : '', e.weekly ? 'Available: ' + e.text : '', l.type].filter(Boolean).join(' · ');
-          return '<li><span class="when">' + esc(e.label || (e.weekly ? 'Available' : 'Any time')) + '</span><span class="who"><strong>' +
-            esc(l.name || 'Unnamed request') + '</strong>' +
-            (l.status ? ' <span class="pill ' + statusTone(l.status) + '">' + esc(l.status) + '</span>' : '') +
-            (l.jetski ? ' ' + jetskiPill(l) : '') +
-            (l.instructor ? '<div>' + instLabel(l) + '</div>' : '') +
-            (sub ? '<div class="muted">' + esc(sub) + '</div>' : '') +
-            (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') +
-            '</span></li>';
-        }).join('') + '</ul>'
-      : '<div class="empty">Nobody has asked for or is available on this day.</div>');
-  }
+  const scheduler = createLessonCalendar({
+    $, state, esc, fmt, dayKey, parseDate, addDays, pad, isOpen, isActive, instKey, icClass,
+    fmtDay, phoneLink, mailLink, giftPill, jetskiPill, lessonTime, lengthLabel,
+    demo: DEMO, tz: GOOGLE_CALENDAR_TZ, hasGoogle: !!GCAL.length, showGoogleCalendar,
+    reloadGoogleCalendar, getName: () => myName, syncName, demoCalendar, calendarCall,
+    saveTeam, rememberTeam, renderKeepFocus, openManage
+  });
 
   // ---------- Data loading ----------
   function showError(msg) {
@@ -2112,6 +1753,7 @@
   }
 
   function showGate(msg) {
+    scheduler.reset();
     state.data = state.model = null;
     $('app').hidden = true;
     $('gate').hidden = false;
@@ -2130,13 +1772,14 @@
     $('gate').hidden = true;
     $('app').hidden = false;
     render();
+    scheduler.refreshWind();
   }
 
   async function load() {
-    if (DEMO) { setData(demoData()); return; }
+    if (DEMO) { setData(state.data || demoData()); return; }
     const key = getKey();
     if (!key) { showGate(); return; }
-    if (state.loading) return;
+    if (state.loading || scheduler.busy()) return;
     state.loading = true;
     $('refresh-btn').classList.add('is-loading');
     $('refresh-btn').disabled = true;
@@ -2177,18 +1820,22 @@
 
   // ---------- Demo data ----------
   function demoEvents(lessons) {
-    const t = startOfDay(new Date());
+    const t = scheduler.today();
     const at = (n, h, mi) => { const d = addDays(t, n); return dayKey(d) + 'T' + pad(h) + ':' + pad(mi); };
     const idOf = (name) => { const l = lessons.find((x) => x.name === name); return l ? l.id : ''; };
     return [
-      { event: 'demo-1', instructor: 'Brad', id: idOf('Jake Thornton'), student: 'Jake Thornton', start: at(1, 9, 0), minutes: 120 },
-      { event: 'demo-2', instructor: 'Anthony', id: idOf('Noah Fischer'), student: 'Noah Fischer', start: at(6, 17, 0), minutes: 90 }
+      { event: 'demo-1', instructor: 'Brad', id: idOf('Jake Thornton'), student: 'Jake Thornton', start: at(1, 9, 0), minutes: 120, spot: 'Fort De Soto' },
+      { event: 'demo-2', instructor: 'Anthony', id: idOf('Noah Fischer'), student: 'Noah Fischer', start: at(0, 13, 0), minutes: 150, spot: 'Skyway' },
+      { event: 'demo-3', instructor: 'Nate', id: idOf('Priya Raman'), student: 'Priya Raman', start: at(2, 10, 30), minutes: 120, spot: 'Lassing Park', hold: true },
+      { event: 'demo-4', instructor: 'Anthony', id: idOf('Sofia Martins'), student: 'Sofia Martins', start: at(1, 14, 0), minutes: 180, spot: 'Skyway' },
+      { event: 'demo-5', instructor: 'Brad', id: idOf('Luis Ortega'), student: 'Luis Ortega', start: at(5, 13, 0), minutes: 120, spot: 'Fred Howard Park' },
+      { event: 'demo-6', instructor: 'Nate', id: idOf('Amelia Chen'), student: 'Amelia Chen', start: at(4, 8, 0), minutes: 150, spot: 'Skyway' }
     ];
   }
 
   function demoData() {
     const now = new Date();
-    const t = startOfDay(now);
+    const t = scheduler.today();
     const D = (n) => dayKey(addDays(t, n));
     const at = (n, h, mi) => {
       const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n, h, mi);
@@ -2249,36 +1896,15 @@
     $('lessons-q').value = '';
     $('status-filter').value = '';
     $('client-filter').value = '';
-    state.view = null;
-    ['kpis', 'lessons', 'cal-grid', 'cal-detail', 'avail-groups'].forEach((id) => { $(id).innerHTML = ''; });
+    ['kpis', 'lessons', 'avail-groups', 'clients-list'].forEach((id) => { $(id).innerHTML = ''; });
     showGate();
-  });
-  $('cal-prev').addEventListener('click', () => state.model && shiftMonth(-1));
-  $('cal-next').addEventListener('click', () => state.model && shiftMonth(1));
-  $('cal-today').addEventListener('click', () => { if (state.model) { goToToday(); renderCalendar(); } });
-  $('cal-grid').addEventListener('click', (e) => {
-    const btn = e.target.closest('.cal-day');
-    if (!btn || !state.model) return;
-    state.selected = btn.dataset.day;
-    const d = parseDate(state.selected);
-    if (d.getMonth() !== state.view.m || d.getFullYear() !== state.view.y) {
-      state.view = { y: d.getFullYear(), m: d.getMonth() };
-    }
-    renderCalendar();
   });
   const teamOf = (el) => { const box = el.closest('.team'); return box ? box.dataset.id : null; };
   $('lessons').addEventListener('click', (e) => {
     const bk = e.target.closest('[data-book]');
     const bid = bk && teamOf(bk);
     if (bid && state.model.byId[bid]) {
-      if (bk.dataset.book === 'open') state.book[bid] = bookDefaults(state.model.byId[bid]);
-      else delete state.book[bid];
-      renderKeepFocus();
-      if (bk.dataset.book === 'open') {
-        const box = Array.prototype.find.call(document.querySelectorAll('#lessons .team'), (x) => x.dataset.id === bid);
-        const first = box && box.querySelector('.book-form [name="' + (state.book[bid].instructor ? 'date' : 'instructor') + '"]');
-        if (first) first.focus();
-      }
+      scheduler.book(state.model.byId[bid]);
       return;
     }
     if (clientClick(e) || giftClick(e)) return;
@@ -2288,24 +1914,13 @@
     const want = btn.dataset.jetski === 'yes';
     if (state.model.byId[id] && state.model.byId[id].jetski !== want) updateTeam(id, { jetski: want });
   });
-  const bookField = (e) => {
-    const id = e.target.closest('.book-form') && teamOf(e.target);
-    if (id && state.book[id]) state.book[id][e.target.name] = e.target.value;
-    return !!id;
-  };
-  $('lessons').addEventListener('change', (e) => { if (!instChange(e)) bookField(e); });
+  $('lessons').addEventListener('change', instChange);
   // Typing and "Add note", in a request card or under Instructor's clients.
   function noteInput(e) {
     const box = e.target.closest('.team');
     if (!box) return;
     if (e.target.name === 'note') state.drafts[box.dataset.key] = e.target.value;
-    if (e.target.name === 'by') {
-      myName = e.target.value;
-      nameStore.set(myName.trim());
-      document.querySelectorAll('.note-form .by').forEach((f) => { if (f !== e.target) f.value = myName; });
-      $('ev-by').value = myName;
-      $('manage-by').value = myName;
-    }
+    if (e.target.name === 'by') syncName(e.target.value);
   }
   function noteSubmit(e) {
     const box = e.target.closest('.team');
@@ -2410,15 +2025,11 @@
     if (e.target.classList.contains('gift-form')) giftSubmit(e);
     else noteSubmit(e);
   });
-  $('lessons').addEventListener('input', (e) => {
-    if (bookField(e)) return;
-    noteInput(e);
-  });
+  $('lessons').addEventListener('input', noteInput);
   $('lessons').addEventListener('submit', (e) => {
     e.preventDefault();
     const id = teamOf(e.target);
     if (!id) return;
-    if (e.target.classList.contains('book-form')) { bookLesson(id); return; }
     if (e.target.classList.contains('gift-form')) { giftSubmit(e); return; }
     noteSubmit(e);
   });
