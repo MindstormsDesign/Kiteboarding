@@ -310,8 +310,10 @@
   .clients-msg { padding: 8px 14px 0; }
   .clients li > div { flex: 1; min-width: 0; }
   .cnotes { margin-top: 8px; padding-top: 0; border-top: 0; }
-  .cnotes summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); width: max-content; max-width: 100%; }
-  .cnotes summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .travel-details { margin-top: 8px; font-size: 13px; }
+  .travel-details .fields li { display: block; padding: 0; border: 0; }
+  .travel-details summary, .cnotes summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); width: max-content; max-width: 100%; }
+  .travel-details summary:focus-visible, .cnotes summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .cnotes .team-notes { margin-top: 6px; }
   .cnotes .note-form { margin-top: 8px; }
   .footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 8px 0 24px; }
@@ -522,7 +524,7 @@
       </div>
       <select class="status-filter" id="status-filter" aria-label="Filter by status"><option value="">All statuses</option></select>
       <select class="status-filter" id="client-filter" aria-label="Filter by client type">
-        <option value="">Active clients</option><option value="New">New</option><option value="Repeat">Repeat</option><option value="Complete">Complete</option><option value="Travel">Travel</option><option value="gift">Gift card hours left</option>
+        <option value="">Active clients</option><option value="New">New</option><option value="Repeat">Repeat</option><option value="Complete">Complete</option><option value="gift">Gift card hours left</option>
       </select>
     </div>
     <div class="lessons-hidden" id="lessons-hidden" hidden></div>
@@ -918,7 +920,9 @@
       newCount: lessons.filter((l) => /^new$/i.test(l.status)).length,
       weekCount: lessons.filter((l) => l.submitted && l.submitted.getTime() >= weekAgo).length,
       bookedCount: lessons.filter((l) => statusTone(l.status) === 'ok').length,
-      statuses: Array.from(new Set(lessons.map((l) => l.status).filter(Boolean))).sort(),
+      // Client types can change in place after a save. Keep the request list
+      // separate from the full roster used for availability and bookings.
+      get requests() { return lessons.filter((l) => l.client !== 'Travel'); },
       lessonsError: L.error
     };
   }
@@ -1102,11 +1106,11 @@
     renderLessons();
   }
 
-  // Status dropdown lists the statuses present in the sheet; keeps the current choice.
+  // Keep the selection if a request with this status is still listed.
   function renderStatusFilter() {
     const sel = $('status-filter');
     const cur = sel.value;
-    const opts = state.model.statuses;
+    const opts = Array.from(new Set(state.model.requests.map((l) => l.status).filter(Boolean))).sort();
     sel.innerHTML = '<option value="">All statuses</option>' +
       opts.map((st) => '<option value="' + esc(st) + '">' + esc(st) + '</option>').join('');
     sel.value = opts.indexOf(cur) >= 0 ? cur : '';
@@ -1134,27 +1138,27 @@
     const q = $('lessons-q').value.trim().toLowerCase();
     const st = $('status-filter').value;
     const ct = $('client-filter').value;
-    // "Active clients" (the default) leaves out clients marked Complete.
-    // They show only when the filter is set to Complete. "Gift card hours
-    // left" shows everyone, Complete or not, with gift card hours still to use.
+    // All filters, including gift balances and search, work within requests.
+    const requests = m.requests;
     const gift = ct === 'gift';
-    const pool = ct ? m.lessons : m.lessons.filter(isActive);
+    const pool = ct ? requests : requests.filter(isActive);
     const list = pool.filter((l) => (!q || l.hay.indexOf(q) >= 0) && (!st || l.status === st) &&
       (!ct || (gift ? giftLeft(l) > 0 : l.client === ct)));
     const filtered = q || st || ct;
     $('lessons-count').textContent = filtered ? list.length + ' of ' + pool.length : String(pool.length);
-    const hidden = ct ? 0 : m.lessons.length - pool.length;
+    const hidden = ct ? 0 : requests.length - pool.length;
     $('lessons-hidden').hidden = !hidden;
     $('lessons-hidden').textContent = hidden ? hidden + (hidden === 1 ? ' client is' : ' clients are') +
       ' marked Complete and hidden here. Pick “Complete” in the client filter to see them.' : '';
     const box = $('lessons');
+    $('team-names').innerHTML = Object.keys(m.instructors).map((k) => '<option value="' + esc(m.instructors[k].name) + '">').join('');
     if (m.lessonsError && !m.lessons.length) {
       box.innerHTML = '<div class="note-error">' + esc(m.lessonsError) + '</div>';
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty">' + (gift && !q && !st ? 'No students have gift card hours left. Use “Add gift card” on a student’s card to add one.'
-        : filtered ? 'No requests match these filters.' : 'No lesson requests yet.') + '</div>';
+      box.innerHTML = '<div class="empty">' + (gift && !q && !st ? 'No lesson requests have gift card hours left.'
+        : filtered ? 'No requests match these filters.' : 'No lesson requests to show.') + '</div>';
       return;
     }
     box.innerHTML = list.map((l) => {
@@ -1162,24 +1166,43 @@
       const contact = [];
       if (l.phone) contact.push(phoneLink(l.phone, true));
       if (l.email) contact.push(mailLink(l.email, true));
-      let when = '';
-      if (l.submitted) {
-        const rel = relTime(l.submitted);
-        when = 'Submitted ' + fmtDay(l.submitted) + ' · ' + fmtTime(l.submitted) + (rel ? ' · ' + rel : '');
-      }
       return '<article class="req' + (m.instCol ? ' ' + icClass(l) : '') + '">' +
         '<div class="req-top"><h3>' + esc(l.name || 'Unnamed request') + '</h3><span class="req-pills">' + giftPill(l) + clientPill(l) + jetskiPill(l) +
         (l.status ? '<span class="pill ' + tone + '">' + esc(l.status) + '</span>' : '') + '</span></div>' +
         (l.instructor ? '<div>' + instLabel(l) + '</div>' : '') +
         (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') +
-        (l.fields.length ? '<ul class="fields">' + l.fields.map((f) =>
-          '<li><span class="lbl">' + esc(f[0]) + ':</span> ' + esc(f[1]) + '</li>').join('') + '</ul>' : '') +
-        (l.notes ? '<div class="req-notes"><b>Notes:</b> ' + esc(l.notes) + '</div>' : '') +
-        (when ? '<div class="req-time">' + esc(when) + '</div>' : '') +
+        requestDetails(l) +
         teamHtml(l) +
         '</article>';
     }).join('');
-    $('team-names').innerHTML = Object.keys(m.instructors).map((k) => '<option value="' + esc(m.instructors[k].name) + '">').join('');
+  }
+
+  // A Travel client keeps access to the original form and scheduling tools.
+  function requestDetails(l) {
+    let when = '';
+    if (l.submitted) {
+      const rel = relTime(l.submitted);
+      when = 'Submitted ' + fmtDay(l.submitted) + ' · ' + fmtTime(l.submitted) + (rel ? ' · ' + rel : '');
+    }
+    return (l.fields.length ? '<ul class="fields">' + l.fields.map((f) =>
+        '<li><span class="lbl">' + esc(f[0]) + ':</span> ' + esc(f[1]) + '</li>').join('') + '</ul>' : '') +
+      (l.notes ? '<div class="req-notes"><b>Notes:</b> ' + esc(l.notes) + '</div>' : '') +
+      (when ? '<div class="req-time">' + esc(when) + '</div>' : '');
+  }
+
+  function jetskiSeg(l, off) {
+    const label = esc('Jetski Needed for ' + (l.name || 'this student'));
+    return '<div class="seg" role="group" aria-label="' + label + '">' +
+      '<button type="button" data-jetski="no" aria-pressed="' + !l.jetski + '"' + off + '>No</button>' +
+      '<button type="button" data-jetski="yes" aria-pressed="' + l.jetski + '"' + off + '>Yes</button></div>';
+  }
+
+  function travelTools(l) {
+    const off = !state.model.teamReady || state.saving[l.id] ? ' disabled' : '';
+    const details = requestDetails(l);
+    return '<div class="ctype" data-id="' + esc(l.id) + '">Jetski Needed' + jetskiSeg(l, off) + '</div>' +
+      (details ? '<details class="travel-details"><summary>Request details</summary>' + details + '</details>' : '') +
+      bookHtml(l);
   }
 
   // Jetski Needed switch, team notes and the "add a note" box on a card.
@@ -1188,12 +1211,9 @@
     const busy = !!state.saving[l.id];
     const off = !ready || busy ? ' disabled' : '';
     const msg = !ready ? { text: 'To save notes, Jetski Needed, New / Repeat / Complete / Travel, instructor changes and gift cards, update the Apps Script (see the README).' } : state.msgs[l.id];
-    const label = esc('Jetski Needed for ' + (l.name || 'this student'));
     return '<div class="team" data-id="' + esc(l.id) + '" data-key="' + esc(l.id) + '">' +
       '<div class="team-row"><span class="team-lbl">Jetski Needed</span>' +
-      '<div class="seg" role="group" aria-label="' + label + '">' +
-      '<button type="button" data-jetski="no" aria-pressed="' + !l.jetski + '"' + off + '>No</button>' +
-      '<button type="button" data-jetski="yes" aria-pressed="' + l.jetski + '"' + off + '>Yes</button></div></div>' +
+      jetskiSeg(l, off) + '</div>' +
       '<div class="team-row client-row"><span class="team-lbl">Client</span>' + clientSeg(l, off) + '</div>' +
       (state.model.instCol ? '<div class="team-row"><span class="team-lbl">Instructor</span>' + instSelect(l, off) + '</div>' : '') +
       '<div class="team-row gift-row"><span class="team-lbl">Gift card</span>' + giftHtml(l, off, l.id) + '</div>' +
@@ -1211,7 +1231,7 @@
 
   function bookHtml(l) {
     if (!state.model.calendars.length || !isOpen(l.status) || !isActive(l)) return '';
-    return '<div class="book"><button type="button" class="btn" data-book="open">Add to calendar</button></div>';
+    return '<div class="book"><button type="button" class="btn" data-book="' + esc(l.id) + '">Add to calendar</button></div>';
   }
 
   // Saves through the same web app: GET ...&action=save. Using doGet keeps
@@ -1296,7 +1316,7 @@
     if ('instructor' in patch) setInstructor(l, patch.instructor);
     state.saving[id] = true;
     state.msgs[key] = { text: 'Saving…' };
-    const moving = patch.client && key.startsWith('c:') && listFor(before.client) !== listFor(patch.client);
+    const moving = patch.client && (key.startsWith('c:') || patch.client === 'Travel') && listFor(before.client) !== listFor(patch.client);
     if (moving) state.clientsMsg = { text: 'Saving…' };
     renderKeepFocus();
     try {
@@ -1704,6 +1724,7 @@
         '<div class="ctype client-row" data-id="' + esc(l.id) + '">Client' + clientSeg(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
         '<div class="ctype" data-id="' + esc(l.id) + '">Instructor' + instSelect(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
         '<div class="ctype gift-row" data-id="' + esc(l.id) + '">Gift card' + giftHtml(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '', 'c:' + l.id) + '</div>' +
+        (view === 'travel' ? travelTools(l) : '') +
         clientNotesHtml(l) + '</div></li>';
     }).join('') : '<div class="empty">' + emptyClients(view, cur) + '</div>';
   }
@@ -1934,20 +1955,23 @@
     showGate();
   });
   const teamOf = (el) => { const box = el.closest('.team'); return box ? box.dataset.id : null; };
-  $('lessons').addEventListener('click', (e) => {
+  function clientActions(e) {
     const bk = e.target.closest('[data-book]');
-    const bid = bk && teamOf(bk);
+    const bid = bk && bk.dataset.book;
     if (bid && state.model.byId[bid]) {
       scheduler.book(state.model.byId[bid]);
       return;
     }
     if (clientClick(e) || giftClick(e)) return;
     const btn = e.target.closest('[data-jetski]');
-    const id = btn && teamOf(btn);
+    const id = btn && btn.closest('.team, .ctype')?.dataset.id;
     if (!id || btn.disabled) return;
     const want = btn.dataset.jetski === 'yes';
-    if (state.model.byId[id] && state.model.byId[id].jetski !== want) updateTeam(id, { jetski: want });
-  });
+    if (state.model.byId[id] && state.model.byId[id].jetski !== want) {
+      updateTeam(id, { jetski: want }, e.currentTarget === $('clients-list') ? 'c:' + id : id);
+    }
+  }
+  $('lessons').addEventListener('click', clientActions);
   $('lessons').addEventListener('change', instChange);
   // Typing and "Add note", in a request card or under Instructor's clients.
   function noteInput(e) {
@@ -2052,7 +2076,7 @@
     return true;
   }
   $('clients-list').addEventListener('change', instChange);
-  $('clients-list').addEventListener('click', (e) => { if (!clientClick(e)) giftClick(e); });
+  $('clients-list').addEventListener('click', clientActions);
   $('clients-list').addEventListener('input', noteInput);
   $('clients-list').addEventListener('submit', (e) => {
     e.preventDefault();
