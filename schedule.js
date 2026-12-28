@@ -178,7 +178,7 @@ function createLessonCalendar({
     const list = candidates(cursor);
     $('sched-count').textContent = list.length;
     $('sched-students').innerHTML = list.map(({ lesson: l, weekly, alt, label }) => {
-      const text = [weekly ? l.availText : alt ? 'Alternate date' : 'Requested', label, l.jetski ? 'Jet ski' : ''].filter(Boolean).join(' · ');
+      const text = [l.client === 'Travel' ? 'Travel' : '', weekly ? l.availText : alt ? 'Alternate date' : 'Requested', label, l.jetski ? 'Jet ski' : ''].filter(Boolean).join(' · ');
       const initials = l.name.split(/\s+/).slice(0,2).map(s => s[0]).join('').toUpperCase();
       return `<button class="sched-person ${icClass(l)}" data-student="${l.idx}" title="${esc(text)}" ${canSchedule(selected()) ? '' : 'disabled'}>
         <span class="sched-avatar">${esc(initials)}</span><span><strong>${esc(l.name)}</strong><small>${esc(text)}</small></span>
@@ -368,7 +368,7 @@ function createLessonCalendar({
   function studentOptions(d, id) {
     const available = new Set(candidates(parseDate(d)).map(x => x.lesson.id));
     const clients = state.model.lessons.filter(open).sort((a,b) => a.name.localeCompare(b.name));
-    const choices = (group, label) => !group.length ? '' : `<optgroup label="${label}">${group.map(c => option(c.id, [c.name,c.phone || c.email].filter(Boolean).join(' · '))).join('')}</optgroup>`;
+    const choices = (group, label) => !group.length ? '' : `<optgroup label="${label}">${group.map(c => option(c.id, [c.name,c.client === 'Travel' && 'Travel',c.phone || c.email].filter(Boolean).join(' · '))).join('')}</optgroup>`;
     field.student.innerHTML = option('','Choose a student') + choices(clients.filter(c => available.has(c.id)), 'Available that day') +
       choices(clients.filter(c => !available.has(c.id)), 'Other active students');
     field.student.value = id;
@@ -435,7 +435,7 @@ function createLessonCalendar({
   function review() {
     const p = draft(), l = student(), events = state.model.events;
     const studentName = editing?.student || l?.name;
-    const sub = l ? [l.type, l.availText, lessonTime(l.date,l.time).label].filter(Boolean).join(' · ') : '';
+    const sub = l ? [l.client === 'Travel' && 'Travel client', l.type, l.availText, lessonTime(l.date,l.time).label].filter(Boolean).join(' · ') : '';
     const links = l ? [l.phone && phoneLink(l.phone), l.email && mailLink(l.email)].filter(Boolean).join(' · ') : '';
     $('sched-student').innerHTML = studentName ? `<b>${esc(studentName)}</b> ${l ? jetskiPill(l) + giftPill(l) : ''}
       <div>${esc(sub)}</div><div>${links}</div>` : '';

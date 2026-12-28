@@ -197,6 +197,7 @@
   .req-time { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
   .req-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .pill.jetski { background: var(--orange-soft); color: var(--orange); }
+  .pill.travel { background: var(--teal-soft); color: var(--teal); border-color: rgba(94, 234, 212, .38); }
   .pill.repeat { background: var(--purple-soft); color: var(--purple); }
   .pill.complete { background: var(--green-soft); color: var(--green); }
   .pill.gift { background: var(--warn-soft); color: var(--warn); }
@@ -216,7 +217,14 @@
   .seg button[data-client="complete"][aria-pressed="true"] { background: var(--green); color: #fff; }
   .team-row + .team-row { margin-top: 8px; }
   .ctype { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; color: var(--muted); }
-  .ctype .seg button { height: 26px; min-width: 64px; }
+  .client-row { flex-wrap: wrap; gap: 6px 10px; }
+  .client-row .seg { display: grid; grid-template-columns: .8fr 1.1fr 1.36fr 1fr; width: min(100%, 278px); }
+  .client-row .seg button { font-size: 12.5px; min-width: 0; padding: 0 3px; height: 31px; }
+  .seg button[data-client="travel"][aria-pressed="true"] { background: var(--teal); color: #042c28; box-shadow: 0 0 14px rgba(94,234,212,.25); }
+  @media (max-width: 640px) {
+    .client-row .seg { width: 100%; }
+    .client-row .seg button { height: 38px; }
+  }
   .seg button:disabled { cursor: default; opacity: .6; }
   .seg button:focus-visible, .note-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .team-notes {
@@ -496,7 +504,7 @@
       <div class="avail-grid" id="avail-groups"></div>
       <div class="avail-col clients" id="clients" hidden>
         <h3><span class="clients-title"><select class="field" id="clients-view" aria-label="Which students to show">
-            <option value="current">Instructor’s clients</option><option value="graduated">Graduated Students</option>
+            <option value="current">Instructor’s clients</option><option value="graduated">Graduated Students</option><option value="travel">Travel Clients</option>
           </select><span class="count" id="clients-count"></span></span>
           <select class="field" id="clients-inst" aria-label="Instructor"></select></h3>
         <div class="team-msg clients-msg" id="clients-msg" role="status"></div>
@@ -514,7 +522,7 @@
       </div>
       <select class="status-filter" id="status-filter" aria-label="Filter by status"><option value="">All statuses</option></select>
       <select class="status-filter" id="client-filter" aria-label="Filter by client type">
-        <option value="">Active clients</option><option value="New">New</option><option value="Repeat">Repeat</option><option value="Complete">Complete</option><option value="gift">Gift card hours left</option>
+        <option value="">Active clients</option><option value="New">New</option><option value="Repeat">Repeat</option><option value="Complete">Complete</option><option value="Travel">Travel</option><option value="gift">Gift card hours left</option>
       </select>
     </div>
     <div class="lessons-hidden" id="lessons-hidden" hidden></div>
@@ -543,7 +551,7 @@
   <div class="footer">Lesson requests come from the team Google Sheet. Press Refresh to see new ones.</div>
 </div>
 
-<script src="schedule.js?v=2"></script>
+<script src="schedule.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -801,7 +809,7 @@
         id,
         removed: t.removed === true,
         jetski: t.jetski === true,
-        client: t.client === 'Repeat' || t.client === 'Complete' ? t.client : 'New',
+        client: clientTypeOf(t),
         gift: giftOf(t),
         teamNotes: t.notes ? String(t.notes) : '',
         name: isBlank(name) ? '' : String(name).trim(),
@@ -927,12 +935,40 @@
     return parts.some(Boolean) ? parts.join('|') : 'row-' + idx;
   }
   const jetskiPill = (l) => (l.jetski ? '<span class="pill jetski">Jetski needed</span>' : '');
-  const repeatPill = (l) => (l.client === 'Repeat' ? '<span class="pill repeat">Repeat client</span>'
+  const clientPill = (l) => (l.client === 'Repeat' ? '<span class="pill repeat">Repeat client</span>'
+    : l.client === 'Travel' ? '<span class="pill travel">Travel client</span>'
     : l.client === 'Complete' ? '<span class="pill complete">Complete</span>' : '');
-  // New / Repeat / Complete client switch. Not set yet counts as New.
-  const CLIENT_TYPES = ['New', 'Repeat', 'Complete'];
+  const CLIENT_TYPES = ['New', 'Repeat', 'Complete', 'Travel'];
+  const CLIENT_LISTS = { current: 'Instructor’s clients', graduated: 'Graduated Students', travel: 'Travel Clients' };
+  const listFor = type => type === 'Travel' ? 'travel' : type === 'Complete' ? 'graduated' : 'current';
+
+  // Older Apps Script deployments accept just three Client Type values.
+  // Their newest shared travel flag applies only to the original active type.
+  // The calendar's cleanNotes() already hides KSP references in the interface.
+  function clientTypeOf(record) {
+    const base = CLIENT_TYPES.includes(record.client) ? record.client : 'New';
+    if (base === 'Travel' || base === 'Complete') return base;
+    const flag = String(record.notes || '').match(/ \[KSP:travel:(New|Repeat|off)\]$/m);
+    return flag && flag[1] === base ? 'Travel' : base;
+  }
+
+  function setClientParams(q, type, record) {
+    const nativeTravel = state.data.clientTypes?.includes('Travel');
+    if (type === 'Travel' && !nativeTravel) {
+      // Keep the current New/Repeat value. Reopening a graduate makes them active.
+      const base = record.client === 'Repeat' ? 'Repeat' : 'New';
+      if (record.client === 'Complete') q.set('client', 'new');
+      q.set('note', 'Moved to Travel Clients. [KSP:travel:' + base + ']');
+    } else {
+      q.set('client', type.toLowerCase());
+      if (clientTypeOf(record) === 'Travel' && record.client !== 'Travel') {
+        q.set('note', 'Client type changed to ' + type + '. [KSP:travel:off]');
+      }
+    }
+  }
+
   function clientSeg(l, off) {
-    return '<div class="seg" role="group" aria-label="' + esc('New, repeat or complete client: ' + (l.name || 'this student')) + '">' +
+    return '<div class="seg" role="group" aria-label="' + esc('Client type for ' + (l.name || 'this student')) + '">' +
       CLIENT_TYPES.map((t) => '<button type="button" data-client="' + t.toLowerCase() + '" aria-pressed="' + (l.client === t) + '"' + off + '>' + t + '</button>').join('') +
       '</div>';
   }
@@ -1090,8 +1126,7 @@
       '</div><div class="kpi-value">' + esc(t.value) + '</div><div class="kpi-sub">' + esc(t.sub) + '</div></div>').join('');
   }
 
-  // Clients marked Complete have graduated. They are left out of every client
-  // list except Graduated Students (Instructor's clients) and the Complete filter.
+  // Travel clients stay active for booking and availability.
   const isActive = (l) => l.client !== 'Complete';
 
   function renderLessons() {
@@ -1133,7 +1168,7 @@
         when = 'Submitted ' + fmtDay(l.submitted) + ' · ' + fmtTime(l.submitted) + (rel ? ' · ' + rel : '');
       }
       return '<article class="req' + (m.instCol ? ' ' + icClass(l) : '') + '">' +
-        '<div class="req-top"><h3>' + esc(l.name || 'Unnamed request') + '</h3><span class="req-pills">' + giftPill(l) + repeatPill(l) + jetskiPill(l) +
+        '<div class="req-top"><h3>' + esc(l.name || 'Unnamed request') + '</h3><span class="req-pills">' + giftPill(l) + clientPill(l) + jetskiPill(l) +
         (l.status ? '<span class="pill ' + tone + '">' + esc(l.status) + '</span>' : '') + '</span></div>' +
         (l.instructor ? '<div>' + instLabel(l) + '</div>' : '') +
         (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') +
@@ -1152,14 +1187,14 @@
     const ready = state.model.teamReady;
     const busy = !!state.saving[l.id];
     const off = !ready || busy ? ' disabled' : '';
-    const msg = !ready ? { text: 'To save notes, Jetski Needed, New / Repeat / Complete, instructor changes and gift cards, update the Apps Script (see the README).' } : state.msgs[l.id];
+    const msg = !ready ? { text: 'To save notes, Jetski Needed, New / Repeat / Complete / Travel, instructor changes and gift cards, update the Apps Script (see the README).' } : state.msgs[l.id];
     const label = esc('Jetski Needed for ' + (l.name || 'this student'));
     return '<div class="team" data-id="' + esc(l.id) + '" data-key="' + esc(l.id) + '">' +
       '<div class="team-row"><span class="team-lbl">Jetski Needed</span>' +
       '<div class="seg" role="group" aria-label="' + label + '">' +
       '<button type="button" data-jetski="no" aria-pressed="' + !l.jetski + '"' + off + '>No</button>' +
       '<button type="button" data-jetski="yes" aria-pressed="' + l.jetski + '"' + off + '>Yes</button></div></div>' +
-      '<div class="team-row"><span class="team-lbl">Client</span>' + clientSeg(l, off) + '</div>' +
+      '<div class="team-row client-row"><span class="team-lbl">Client</span>' + clientSeg(l, off) + '</div>' +
       (state.model.instCol ? '<div class="team-row"><span class="team-lbl">Instructor</span>' + instSelect(l, off) + '</div>' : '') +
       '<div class="team-row gift-row"><span class="team-lbl">Gift card</span>' + giftHtml(l, off, l.id) + '</div>' +
       (l.teamNotes ? '<div class="team-notes"><b>Team notes</b>\n' + esc(scheduler.cleanNotes(l.teamNotes)) + '</div>' : '') +
@@ -1197,7 +1232,7 @@
     }
     const q = new URLSearchParams({ key: getKey(), action: 'save', id: l.id, student: l.name, by });
     if ('jetski' in patch) q.set('jetski', patch.jetski ? 'yes' : 'no');
-    if (patch.client) q.set('client', patch.client.toLowerCase());
+    if (patch.client) setClientParams(q, patch.client, state.data.team?.[l.id] || {});
     if ('instructor' in patch) q.set('instructor', patch.instructor || 'none');
     if ('removed' in patch) q.set('removed', patch.removed ? 'yes' : 'no');
     if (patch.note) q.set('note', patch.note);
@@ -1217,7 +1252,7 @@
       throw new Error(json.error || 'Couldn’t save.');
     }
     if (!json.record) throw new Error('Saving needs the updated Apps Script. See the README.');
-    if (patch.client && json.record.client !== patch.client) throw new Error(clientUpdateMsg(patch.client));
+    if (patch.client && clientTypeOf(json.record) !== patch.client) throw new Error(clientUpdateMsg(patch.client));
     if ('instructor' in patch && !('instructor' in json.record)) throw new Error(INST_UPDATE_MSG);
     if ('removed' in patch && json.record.removed !== patch.removed) throw new Error(MANAGE_UPDATE_MSG);
     if (isGift(patch) && !('giftTotal' in json.record)) throw new Error(GIFT_UPDATE_MSG);
@@ -1229,7 +1264,7 @@
   const MANAGE_UPDATE_MSG = 'Adding and removing clients needs the updated Apps Script. See the README.';
 
   function clientUpdateMsg(type) {
-    return (type === 'Complete' ? 'Marking a client Complete' : 'Switching New / Repeat') + ' needs the updated Apps Script. See the README.';
+    return 'Couldn’t verify the change to ' + type + '. Refresh and check the client’s type before trying again.';
   }
 
   // Re-renders without losing the place of someone typing in another card.
@@ -1261,15 +1296,13 @@
     if ('instructor' in patch) setInstructor(l, patch.instructor);
     state.saving[id] = true;
     state.msgs[key] = { text: 'Saving…' };
-    // Marking Complete (or undoing it) moves the row between Instructor's clients
-    // and Graduated Students, so say so above the list.
-    const moving = patch.client && key.indexOf('c:') === 0 && (patch.client === 'Complete') !== (before.client === 'Complete');
+    const moving = patch.client && key.startsWith('c:') && listFor(before.client) !== listFor(patch.client);
     if (moving) state.clientsMsg = { text: 'Saving…' };
     renderKeepFocus();
     try {
       const rec = await saveTeam(l, patch);
       l.jetski = rec.jetski === true;
-      if ('client' in rec) l.client = rec.client === 'Repeat' || rec.client === 'Complete' ? rec.client : 'New';
+      if ('client' in rec) l.client = clientTypeOf(rec);
       if (rec.instructor) setInstructor(l, rec.instructor === 'None' ? '' : rec.instructor);
       if ('giftTotal' in rec) l.gift = giftOf(rec);
       if (isGift(patch)) delete state.giftEdit[key];
@@ -1278,9 +1311,7 @@
       if (patch.note) delete state.drafts[key];
       state.msgs[key] = { text: 'Saved. The team sees it after Refresh.' };
       if (moving) {
-        state.clientsMsg = { text: (l.name || 'The student') + (l.client === 'Complete'
-          ? ' is marked Complete and moved to Graduated Students.'
-          : ' moved back to Instructor’s clients.') };
+        state.clientsMsg = { text: (l.name || 'The student') + ' moved to ' + CLIENT_LISTS[listFor(l.client)] + '.' };
       }
       if ('instructor' in patch && key.indexOf('c:') === 0) {
         state.clientsMsg = { text: (l.name || 'The student') + ' is now ' + (l.instructor ? l.instructor + '’s client.' : 'listed under No instructor yet.') };
@@ -1384,10 +1415,10 @@
       const extra = [l.type, l.submitted ? fmtDay(l.submitted) : ''].filter(Boolean).join(', ');
       return '<option value="' + esc(l.id) + '">' + esc((l.name || 'Unnamed request') + (extra ? ' (' + extra + ')' : '')) + '</option>';
     };
-    // Active clients first; Complete clients sit apart under Graduated Students.
-    const grads = opts.filter((l) => !isActive(l));
-    pick.innerHTML = '<option value="">Pick a client</option>' + opts.filter(isActive).map(optHtml).join('') +
-      (grads.length ? '<optgroup label="Graduated Students">' + grads.map(optHtml).join('') + '</optgroup>' : '');
+    pick.innerHTML = '<option value="">Pick a client</option>' + Object.entries(CLIENT_LISTS).map(([view, label]) => {
+      const rows = opts.filter(l => listFor(l.client) === view).map(optHtml).join('');
+      return rows && '<optgroup label="' + esc(label) + '">' + rows + '</optgroup>';
+    }).join('');
     pick.value = opts.some((l) => l.id === cur) ? cur : '';
     rform.querySelectorAll('button, select').forEach((b) => { b.disabled = busy || !ready; });
 
@@ -1620,6 +1651,7 @@
               .filter(Boolean).join(' · ');
             return '<li class="' + icClass(l) + '"><div><strong>' + esc(l.name || 'Unnamed request') + '</strong>' +
               (l.status ? ' <span class="pill ' + statusTone(l.status) + '">' + esc(l.status) + '</span>' : '') +
+              (l.client === 'Travel' ? ' ' + clientPill(l) : '') +
               (l.jetski ? ' ' + jetskiPill(l) : '') +
               '<div class="muted">' + esc(sub) + '</div>' +
               (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') + '</div></li>';
@@ -1628,10 +1660,7 @@
     }).join('');
   }
 
-  // Instructor's clients: pick an instructor, see all their students.
-  // Current students first, then cancelled or completed ones.
-  // The heading dropdown switches to Graduated Students: clients marked Complete,
-  // who no longer show under Instructor's clients.
+  // Three lists share the instructor selector and student controls.
   const NO_INST = '__none__';
   function renderClients() {
     const m = state.model;
@@ -1649,11 +1678,11 @@
     sel.innerHTML = names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('') +
       '<option value="' + NO_INST + '">No instructor yet</option>';
     sel.value = cur === NO_INST ? NO_INST : names.find((n) => instKey(n) === instKey(cur));
-    const grad = clientsView() === 'graduated';
-    $('clients-view').value = grad ? 'graduated' : 'current';
+    const view = clientsView();
+    $('clients-view').value = view;
     const list = m.lessons
       .filter((l) => (cur === NO_INST ? !l.instructor : l.instructor && instKey(l.instructor) === instKey(cur)))
-      .filter((l) => (l.client === 'Complete') === grad)
+      .filter((l) => listFor(l.client) === view)
       .sort((a, b) => isOpen(b.status) - isOpen(a.status) || a.name.localeCompare(b.name));
     $('clients-count').textContent = String(list.length);
     const today = scheduler.today();
@@ -1667,24 +1696,28 @@
         .filter(Boolean).join(' · ');
       return '<li class="' + icClass(l) + (isOpen(l.status) ? '' : ' past') + '"><div><strong>' + esc(l.name || 'Unnamed request') + '</strong>' +
         (l.status ? ' <span class="pill ' + statusTone(l.status) + '">' + esc(l.status) + '</span>' : '') +
-        (l.client !== 'New' ? ' ' + repeatPill(l) : '') +
+        (l.client !== 'New' ? ' ' + clientPill(l) : '') +
         (l.gift.total ? ' ' + giftPill(l) : '') +
         (l.jetski ? ' ' + jetskiPill(l) : '') +
         (sub ? '<div class="muted">' + esc(sub) + '</div>' : '') +
         (contact.length ? '<div class="contact">' + contact.join('') + '</div>' : '') +
-        '<div class="ctype" data-id="' + esc(l.id) + '">Client' + clientSeg(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
+        '<div class="ctype client-row" data-id="' + esc(l.id) + '">Client' + clientSeg(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
         '<div class="ctype" data-id="' + esc(l.id) + '">Instructor' + instSelect(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '') + '</div>' +
         '<div class="ctype gift-row" data-id="' + esc(l.id) + '">Gift card' + giftHtml(l, !m.teamReady || state.saving[l.id] ? ' disabled' : '', 'c:' + l.id) + '</div>' +
         clientNotesHtml(l) + '</div></li>';
-    }).join('') : '<div class="empty">' + (grad
-      ? 'No graduated students' + (cur === NO_INST ? ' without an instructor' : ' for ' + esc(cur)) + ' yet. Mark a client Complete to move them here.'
-      : 'No students for ' + esc(cur === NO_INST ? 'this list' : cur) + ' yet.') + '</div>';
+    }).join('') : '<div class="empty">' + emptyClients(view, cur) + '</div>';
+  }
+  function emptyClients(view, cur) {
+    const who = cur === NO_INST ? ' without an instructor' : ' for ' + esc(cur);
+    if (view === 'travel') return 'No travel clients' + who + ' yet. Choose Travel on a client’s card to move them here.';
+    if (view === 'graduated') return 'No graduated students' + who + ' yet. Mark a client Complete to move them here.';
+    return 'No students' + who + ' yet.';
   }
   function clientsView() {
     if (!state.clientsView) {
       try { state.clientsView = localStorage.getItem(CLIENTS_VIEW_STORAGE) || ''; } catch (e) { /* ignore */ }
     }
-    return state.clientsView === 'graduated' ? 'graduated' : 'current';
+    return Object.hasOwn(CLIENT_LISTS, state.clientsView) ? state.clientsView : 'current';
   }
   $('clients-view').addEventListener('change', (e) => {
     state.clientsView = e.target.value;
@@ -1871,6 +1904,7 @@
     const lc = { submitted: 'Submitted', email: 'Email', phone: 'Phone' };
     const idOf = (i) => requestId(rows[i], lc, rows[i].Name, i);
     data.team[idOf(3)] = { jetski: true, notes: 'Yesterday · Brad: Strong wind forecast, he drifts downwind. Bring the jetski.', updated: '', by: 'Brad' };
+    data.team[idOf(4)] = { client: 'Travel' };
     data.team[idOf(1)] = { jetski: false, client: 'Repeat', notes: 'Today · Anthony: Called him, Saturday afternoon works.', updated: '', by: 'Anthony' };
     data.team[idOf(0)] = { giftTotal: 4, giftUsed: 2, notes: 'Today · Anthony: Used 2 hrs of the gift card (2 of 4 hrs left).\nLast week · Anthony: Gift card: 4 hrs.', updated: '', by: 'Anthony' };
     return data;
@@ -1937,7 +1971,7 @@
     }
     updateTeam(id, { note }, key);
   }
-  // New / Repeat / Complete, on a request card or under Instructor's clients.
+  // New / Repeat / Complete / Travel, on a request card or under Instructor's clients.
   function clientClick(e) {
     const btn = e.target.closest('[data-client]');
     if (!btn || !state.model) return false;
