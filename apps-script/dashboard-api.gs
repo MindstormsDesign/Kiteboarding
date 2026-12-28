@@ -6,7 +6,7 @@
  * tab, so the website form that writes there keeps working. The only thing
  * it does there is "Add client", which adds one new row at the bottom.
  *
- * Team notes, the "Jetski Needed" switch, the New / Repeat / Complete client
+ * Team notes, the "Jetski Needed" switch, the New / Repeat / Complete / Travel client
  * switch and instructor changes are saved on a separate tab, "Dashboard
  * Notes", which the script creates the first time someone saves. One row per
  * student: Request ID, Student, Jetski Needed, Notes, Updated, Updated By,
@@ -27,7 +27,7 @@
  * GET <exec url>?key=DASHBOARD_KEY returns
  *   { ok, updated, lessons: { headers: [...], rows: [{ header: value }] },
  *     team: { <request id>: { jetski, client, instructor, giftTotal, giftUsed, notes, updated, by } } }
- * GET ...&action=save&id=...&student=...&by=...[&jetski=yes|no][&client=new|repeat|complete]
+ * GET ...&action=save&id=...&student=...&by=...[&jetski=yes|no][&client=new|repeat|complete|travel]
  *       [&instructor=<name>|none][&removed=yes|no][&note=...]
  *       [&gift=<hours on the card, 0 removes it>][&giftused=<hours used>][&giftuse=<hours to add to used>]
  *   saves to Dashboard Notes and returns { ok, id, record }
@@ -116,6 +116,7 @@ function doGet(e) {
       updated: Utilities.formatDate(new Date(), tz, "yyyy-MM-dd'T'HH:mm:ss"),
       lessons: dashReadLessons_(ss, tz),
       team: dashReadTeam_(ss),
+      clientTypes: ['New', 'Repeat', 'Complete', 'Travel'],
       calendars: Object.keys(DASH_CALENDARS).filter(function (n) { return String(DASH_CALENDARS[n]).trim(); }),
       events: dashEvents_()
     });
@@ -228,7 +229,7 @@ function dashCell_(value, displayValue, tz) {
 
 // ---- Team notes and Jetski Needed (the "Dashboard Notes" tab) ------------
 
-/** { <request id>: { jetski: true|false|null, client: 'New'|'Repeat'|'Complete'|'', instructor: name|'None'|'', removed: true|false, giftTotal: hours|0, giftUsed: hours, notes, updated, by } } */
+/** { <request id>: { jetski: true|false|null, client: 'New'|'Repeat'|'Complete'|'Travel'|'', instructor: name|'None'|'', removed: true|false, giftTotal: hours|0, giftUsed: hours, notes, updated, by } } */
 function dashReadTeam_(ss) {
   const out = {};
   const sheet = ss.getSheetByName(DASH_NOTES_TAB);
@@ -250,7 +251,7 @@ function dashRecord_(r) {
   };
 }
 
-/** Saves one student's Jetski setting, New / Repeat / Complete, instructor, removed, gift card hours, and/or a new note. */
+/** Saves one student's Jetski setting, New / Repeat / Complete / Travel, instructor, removed, gift card hours, and/or a new note. */
 function dashSave_(ss, tz, p) {
   const id = dashClean_(p.id, 300);
   if (!id) return { ok: false, error: 'Missing request id.' };
@@ -562,10 +563,10 @@ function dashUnbook_(ss, tz, p) {
   }
 }
 
-/** 'New', 'Repeat', 'Complete', or '' when not set. */
+/** 'New', 'Repeat', 'Complete', 'Travel', or '' when not set. */
 function dashClientType_(v) {
   const s = String(v == null ? '' : v).trim().toLowerCase();
-  return s === 'new' ? 'New' : s === 'repeat' ? 'Repeat' : s === 'complete' ? 'Complete' : '';
+  return s === 'new' ? 'New' : s === 'repeat' ? 'Repeat' : s === 'complete' ? 'Complete' : s === 'travel' ? 'Travel' : '';
 }
 
 /** An instructor's name as typed, 'None' for no instructor yet, or '' when not set. */
