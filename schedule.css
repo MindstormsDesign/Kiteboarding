@@ -6,7 +6,7 @@
   scroll-margin: 112px;
   background: radial-gradient(ellipse at 2% 0%,rgba(79,216,255,.055),transparent 50%),var(--glass);
 }
-#schedule button:not(.btn), #sched-add-client {
+:where(#schedule) button:where(:not(.btn)), #sched-add-client {
   border: 0; background: none; cursor:pointer; padding:0; font:inherit; color:inherit;
 }
 #schedule button:disabled { cursor:default }
@@ -27,17 +27,17 @@
 .sched-title h2, .sched-dialog-head h2 { font-size:20px; font-weight:650; letter-spacing:-.025em; margin:0; }
 #sched-views { gap:3px; padding:3px; background:#080f1dc2; border:1px solid var(--line); border-radius:12px; }
 #sched-views button, #sched-team button {
-  color:var(--muted) !important; font-size:13px !important; font-weight:600 !important;
-  border-radius:8px; height:31px; padding:0 14px !important;
+  color:var(--muted); font-size:13px; font-weight:600;
+  border-radius:8px; height:31px; padding:0 14px;
 }
-#sched-views button:hover, #sched-team button:hover { background:var(--surface-2) !important; color:white !important; }
+#sched-views button:hover, #sched-team button:hover { background:var(--surface-2); color:white; }
 #sched-views button[aria-pressed=true] {
-  background:linear-gradient(120deg,#18354c,#242f52) !important; color:var(--cyan) !important;
+  background:linear-gradient(120deg,#18354c,#242f52); color:var(--cyan);
   box-shadow:inset 0 0 0 1px #4fd8ff44;
 }
 #sched-team { gap:3px; flex-wrap:wrap; }
-#sched-team button { display:inline-flex; align-items:center; gap:7px; padding:0 10px !important; }
-#sched-team button[aria-pressed=true] { background:var(--surface-2) !important; color:var(--text) !important; box-shadow:inset 0 0 0 1px var(--line-2); }
+#sched-team button { display:inline-flex; align-items:center; gap:7px; padding:0 10px; }
+#sched-team button[aria-pressed=true] { background:var(--surface-2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line-2); }
 #schedule .dot { background:var(--ic); width:8px; height:8px; }
 .sched-dates { gap:5px; }
 .sched-dates .btn { height:34px; font-size:13px; border-radius:9px; }
@@ -88,7 +88,8 @@
 .sched-slot::before { content:""; position:absolute; inset:50% 0 auto 0; border-top:1px dashed #82aae617; }
 #schedule .sched-slot:enabled:hover, #schedule button[data-date]:hover, #schedule .is-target { background:var(--accent-soft); }
 #schedule .is-target { box-shadow:inset 0 0 0 1px var(--cyan); }
-.sched-slot:enabled:hover::after { content:"+"; color:var(--cyan); font-size:19px; }
+.sched-slot:enabled:hover::after { content:attr(data-preview); color:var(--cyan); font-size:12px; font-weight:600; }
+.sched-slot:enabled:hover::before { display:none; }
 #schedule .sched-event {
   min-width:0; border-left:3px solid var(--ic); border-radius:7px; padding:6px 7px;
   text-align:left; line-height:1.42; font-size:11.5px; color:var(--ic); font-weight:500;
@@ -107,6 +108,12 @@
 .sched-strip { display:grid; grid-template-columns:repeat(7,1fr); height:54px; border-bottom:1px solid var(--line); color:var(--muted); }
 .one-day .sched-colhead { height:38px; }
 #schedule .one-day .sched-event { font-size:12.5px; }
+.one-day .sched-event .sched-who { display:none; }
+#schedule .sched-event.is-short { padding-block:3px; line-height:1.26; }
+.sched-track .sched-event.is-short .sched-who { order:1; }
+#schedule .sched-track .sched-event.is-short em { font-size:10.5px; }
+#schedule .sched-track .sched-event.is-short > * { white-space:nowrap; }
+#schedule .sched-event.is-short b { margin-bottom:0; }
 .sched-month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
 .sched-dow { height:36px; }
 .sched-cell { min-height:96px; padding:4px; position:relative; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
@@ -199,9 +206,9 @@ body:has(#sched-dialog[open]) { overflow:hidden; }
   .sched-title h2 { font-size:17px; }
   #sched-new { padding:0 10px; font-size:13px; }
   #sched-views { order:3; width:100%; }
-  #sched-views button { flex:1; padding:0 5px !important; height:34px; }
+  #sched-views button { flex:1; padding:0 5px; height:34px; }
   #sched-team { width:100%; justify-content:space-between; }
-  #sched-team button { padding:0 7px !important; font-size:12px !important; gap:5px; }
+  #sched-team button { padding:0 7px; font-size:12px; gap:5px; }
   .sched-tools { padding-block:10px; }
   .sched-dates { width:100%; gap:2px; }
   .sched-dates .btn { padding:0 10px; height:36px; }
@@ -218,6 +225,8 @@ body:has(#sched-dialog[open]) { overflow:hidden; }
   #schedule .sched-list .sched-event { grid-template-columns:1.25fr 1fr; gap:3px; font-size:12px; }
   #schedule .sched-list .sched-event b { font-size:13px; }
   #sched-grid { max-height:64dvh; }
+  .sched-dialog-head .btn { min-width:36px; }
+  #schedule .sched-track .sched-event.is-short { line-height:1.23; padding-block:3px; }
   .sched-cell { min-height:58px; padding:2px; }
   #schedule .sched-cell > button { justify-content:center; padding:4px 0; width:100%; height:100%; }
   .sched-cell > div:not(.sched-dots) { display:none; }
@@ -241,7 +250,7 @@ body:has(#sched-dialog[open]) { overflow:hidden; }
   .sched-dates .btn-icon { width:26px; }
   .sched-jump { font-size:12.5px; }
   #sched-new { font-size:12px; padding:0 7px; }
-  #sched-team button { padding:0 4px !important; }
+  #sched-team button { padding:0 4px; }
   .sched-fields { gap:8px; }
   #sched-form .field { font-size:14px; }
 }

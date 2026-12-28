@@ -44,7 +44,7 @@ function createLessonCalendar({
   field.spot.innerHTML = option('', 'Decide later') + spotOptions;
   let view = small.matches ? 'day' : 'week', cursor = today(), filter = '';
   let editing = null, busy = false, dragging = null, tick, lastGrid = '';
-  let forecast = {}, windPending = false, request = 0;
+  let forecast = {}, windPending = false, request = 0, weatherFetch;
   const windSite = () => $('sched-spot').value;
   const selected = () => dayKey(cursor);
 
@@ -80,19 +80,26 @@ function createLessonCalendar({
     }
     return out;
   }
-  async function weather(url, signal) {
+  async function weather(url, signal, retry = true) {
     if (!url.startsWith('https://api.weather.gov/')) throw Error('Unknown forecast source');
-    const r = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-    if (!r.ok) throw Error('Forecast unavailable');
-    return (await r.json()).properties;
+    try {
+      const r = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!r.ok) throw Error('Forecast unavailable');
+      return (await r.json()).properties;
+    } catch (err) {
+      if (signal.aborted || !retry) throw err;
+      await new Promise(resolve => setTimeout(resolve, 2200));
+      return weather(url,signal,false);
+    }
   }
   async function refreshWind() {
     const site = windSite(), seq = ++request;
     forecast = {};
     windPending = true;
     renderWind();
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    weatherFetch?.abort();
+    const controller = weatherFetch = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 19000);
     try {
       if (demo) {
         range(today(), 7).forEach((d, i) => {
@@ -191,10 +198,10 @@ function createLessonCalendar({
     const details = [e.instructor, e.spot, e.hold ? 'Wind hold' : '', e.ski ? 'Jet ski' : ''].filter(Boolean);
     const title = esc([e.student, when, ...details].join(' · '));
     const text = mode === 'month' ? `<span>${short(e.from)} ${esc(e.student)}${e.hold ? ' · Hold' : ''}</span>` :
-      `<b>${esc(e.student)}</b><span>${when}</span><span>${esc(e.instructor)}</span>
+      `<b>${esc(e.student)}</b><span>${when}</span><span class="sched-who">${esc(e.instructor)}</span>
         ${e.hold || e.ski ? `<em>${[e.hold && 'Wind hold', e.ski && 'Jet ski'].filter(Boolean).join(' · ')}</em>` : ''}
         ${e.spot ? `<span>${esc(e.spot)}</span>` : ''}`;
-    return `<button class="sched-event ${icClass(e)} ${e.hold ? 'on-hold' : ''}" data-edit="${esc(e.event)}"
+    return `<button class="sched-event ${mode === 'time' && +e.minutes <= 60 ? 'is-short' : ''} ${icClass(e)} ${e.hold ? 'on-hold' : ''}" data-edit="${esc(e.event)}"
       title="${title}" aria-label="${title}" draggable="${mode !== 'agenda'}" style="${style}">${text}</button>`;
   }
 
@@ -234,7 +241,7 @@ function createLessonCalendar({
       const events = list.filter(e => e.key === key && (!name || e.instructor === name));
       const heading = name ? `<div class="sched-coach ${icClass({instructor:name})}"><i class="dot"></i>${esc(name)}</div>` :
         `<button data-date="${key}" aria-pressed="${active}" aria-label="${esc(longDate(d))}"><span>${shortDay(d)}</span><b>${d.getDate()}</b></button>`;
-      const slots = ticks.map(t => `<button class="sched-slot" data-minute="${t}" aria-label="New lesson · ${esc(longDate(d))} · ${time(t)} ${esc(name)}" ${allowed ? '' : 'disabled'}></button>`).join('');
+      const slots = ticks.map(t => `<button class="sched-slot" data-minute="${t}" data-preview="+ ${short(t)}" aria-label="New lesson · ${esc(longDate(d))} · ${time(t)} ${esc(name)}" ${allowed ? '' : 'disabled'}></button>`).join('');
       return `<div class="sched-column ${current ? 'is-today' : ''} ${active && !dayMode ? 'is-selected' : ''} ${inWindow(key) ? '' : 'is-out'}">
         <div class="sched-colhead">${heading}</div>
         <div class="sched-track" data-day="${key}" data-coach="${esc(name || '')}">
@@ -358,21 +365,24 @@ function createLessonCalendar({
     const length = l.type.match(/(\d+(?:\.\d+)?)\s*(?:hrs?|hours?)\b/i);
     if (length && [...field.minutes.options].some(o => +o.value === 60 * +length[1])) field.minutes.value = String(60 * +length[1]);
   }
+  function studentOptions(d, id) {
+    const available = new Set(candidates(parseDate(d)).map(x => x.lesson.id));
+    const clients = state.model.lessons.filter(open).sort((a,b) => a.name.localeCompare(b.name));
+    const choices = (group, label) => !group.length ? '' : `<optgroup label="${label}">${group.map(c => option(c.id, [c.name,c.phone || c.email].filter(Boolean).join(' · '))).join('')}</optgroup>`;
+    field.student.innerHTML = option('','Choose a student') + choices(clients.filter(c => available.has(c.id)), 'Available that day') +
+      choices(clients.filter(c => !available.has(c.id)), 'Other active students');
+    field.student.value = id;
+  }
   function showForm({ lesson, event, date, start, instructor } = {}) {
     if (busy || dialog.open || !state.model) return;
     if (state.loading) return notice('Wait for Refresh to finish, then try again.');
     editing = event || null;
     const l = event ? state.model.byId[event.id] : lesson;
     const d = date || event?.key || (inWindow(selected()) ? selected() : eastern().date);
-    const available = new Set(candidates(parseDate(d)).map(x => x.lesson.id));
-    const clients = state.model.lessons.filter(open).sort((a,b) => a.name.localeCompare(b.name));
-    const choices = (group, label) => !group.length ? '' : `<optgroup label="${label}">${group.map(c => option(c.id, [c.name,c.phone || c.email].filter(Boolean).join(' · '))).join('')}</optgroup>`;
-    field.student.innerHTML = option('','Choose a student') + choices(clients.filter(c => available.has(c.id)), 'Available that day') +
-      choices(clients.filter(c => !available.has(c.id)), 'Other active students');
+    studentOptions(d, l?.id || '');
     field.student.disabled = !!event;
     $('sched-picker').hidden = !!event;
     $('sched-add-client').hidden = !!event || !state.model.headers.length;
-    if (l) field.student.value = l.id;
     field.date.min = eastern().date;
     field.date.max = lastDay();
     field.date.value = d;
@@ -559,6 +569,7 @@ function createLessonCalendar({
   };
   form.oninput = e => {
     if (e.target === field.time) field.time.dataset.explicit = 'yes';
+    if (!editing && e.target === field.date && field.date.value) studentOptions(field.date.value, field.student.value);
     if (e.target === field.student) studentDefaults(student(), !!field.time.dataset.explicit);
     $('sched-error').textContent = '';
     review();
@@ -585,7 +596,13 @@ function createLessonCalendar({
     if (!b || b.disabled) return;
     const t = b.dataset;
     if ('retry' in t) return refreshWind();
-    if (b.id === 'sched-new') return showForm();
+    if (b.id === 'sched-new') {
+      const now = eastern();
+      const key = inWindow(selected()) ? selected() : now.date;
+      if (key !== now.date || now.minute < 9 * 60) return showForm({date:key});
+      if (now.minute >= 17 * 60) return showForm({date:dayKey(addDays(today(),1))});
+      return showForm({date:key, start:hhmm(Math.ceil((now.minute+1)/30)*30)});
+    }
     if (b.id === 'sched-today') return navigate(today());
     if (t.step) return shift(+t.step);
     if (t.view) return navigate(cursor,t.view);
@@ -608,6 +625,12 @@ function createLessonCalendar({
       showForm({date:track.dataset.day, instructor:track.dataset.coach, start:slotTime(b,e.detail ? e.clientY : -1)});
     }
   });
+  grid.onpointermove = ev => {
+    if (ev.pointerType !== 'mouse' || !ev.target.matches('.sched-slot:enabled')) return;
+    const slot = ev.target;
+    const label = '+ ' + short(mins(slotTime(slot,ev.clientY)));
+    if (slot.dataset.preview !== label) slot.dataset.preview = label;
+  };
   grid.ondragstart = ev => {
     const b = ev.target.closest('[data-edit]');
     if (!b || !b.draggable) return;
@@ -641,6 +664,7 @@ function createLessonCalendar({
     clearInterval(tick);
     tick = null;
     request++;
+    weatherFetch?.abort();
     panel.hidden = true;
     dialog.close();
     form.reset();

@@ -336,7 +336,7 @@
   }
 </style>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="schedule.css?v=1">
+<link rel="stylesheet" href="schedule.css?v=2">
 </head>
 <body>
 
@@ -543,7 +543,7 @@
   <div class="footer">Lesson requests come from the team Google Sheet. Press Refresh to see new ones.</div>
 </div>
 
-<script src="schedule.js?v=1"></script>
+<script src="schedule.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -1082,7 +1082,7 @@
     const tiles = [
       { label: 'New lesson requests', value: m.newCount, sub: m.hasStatus ? 'Status is “New”' : 'No Status column found', accent: m.newCount > 0 },
       { label: 'Requests, last 7 days', value: m.weekCount, sub: 'Submitted this past week' },
-      { label: 'Booked', value: m.bookedCount, sub: 'Booked, confirmed or scheduled' },
+      { label: 'Booked requests', value: m.bookedCount, sub: 'Based on sheet status' },
       { label: 'Total requests', value: m.lessons.length, sub: 'On the sheet' }
     ];
     $('kpis').innerHTML = tiles.map((t) =>
