@@ -56,6 +56,9 @@
 #schedule #sched-google, #schedule [data-retry], #sched-add-client { color:var(--cyan); font-weight:600; }
 #schedule #sched-google:hover, #sched-add-client:hover { text-decoration:underline; }
 #sched-msg { padding:10px var(--inset); font-size:13px; color:var(--green); background:var(--ok-soft); overflow-wrap:anywhere; }
+/* Stays in view under the header, so Undo is always reachable. */
+#sched-msg:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:10px; position:sticky; top:84px; z-index:8; background:#0d2a2b; box-shadow:0 8px 20px #0007; }
+#sched-msg.warn:not([hidden]) { background:#33281a; }
 #sched-msg.warn { color:var(--orange); background:var(--warn-soft); }
 .sched-timeline { display:grid; grid-template-columns:64px repeat(var(--cols),minmax(0,1fr)); }
 .sched-column { border-left:1px solid var(--line); min-width:0; }
@@ -97,6 +100,13 @@
 }
 #schedule .sched-event:hover { filter:brightness(1.23); box-shadow:inset 0 0 0 1px var(--ic); }
 #schedule .sched-track .sched-event { position:absolute; z-index:1; cursor:grab; }
+#schedule :is(.sched-track, .sched-cell) .sched-event { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#schedule .sched-event.is-lifted { opacity:.35; }
+#schedule .sched-track .sched-event.is-ghost { z-index:5; pointer-events:none; box-shadow:0 0 0 2px var(--ic), 0 12px 28px #000a; filter:brightness(1.25); }
+#schedule .sched-track .sched-event.is-ghost.is-clash { box-shadow:0 0 0 2px #ff7a7a, 0 12px 28px #000a; }
+#sched-grid.is-dragging, #sched-grid.is-dragging * { cursor:grabbing !important; }
+#schedule .sched-strip .is-target { outline:2px solid var(--cyan); outline-offset:-2px; }
+#schedule .sched-undo { flex:none; min-height:40px; padding:0 14px; border:1px solid currentColor; border-radius:9px; color:var(--cyan); font-weight:650; }
 #schedule .sched-event.on-hold {
   border-left-color:var(--gold); background:repeating-linear-gradient(135deg,#ffffff06 0px 4px,transparent 4px 9px),linear-gradient(var(--ic-soft),var(--ic-soft)),#0c1729;
 }

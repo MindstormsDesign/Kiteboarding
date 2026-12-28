@@ -15,6 +15,7 @@ function createLessonCalendar({
   };
   const panel = $('schedule'), grid = $('sched-grid'), dialog = $('sched-dialog');
   const form = $('sched-form'), field = form.elements;
+  const coarse = matchMedia('(pointer: coarse)');
   const small = matchMedia('(max-width: 760px)');
   const clock = new Intl.DateTimeFormat('en-US', {
     timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -43,7 +44,7 @@ function createLessonCalendar({
   $('sched-spot').innerHTML = spotOptions;
   field.spot.innerHTML = option('', 'Decide later') + spotOptions;
   let view = small.matches ? 'day' : 'week', cursor = today(), filter = '';
-  let editing = null, busy = false, dragging = null, tick, lastGrid = '';
+  let editing = null, busy = false, drag = null, dragEnded = 0, undoMove = null, tick, lastGrid = '';
   let forecast = {}, windPending = false, request = 0, weatherFetch;
   const windSite = () => $('sched-spot').value;
   const selected = () => dayKey(cursor);
@@ -186,8 +187,9 @@ function createLessonCalendar({
     }).join('') || '<p>No matching requests for this day.</p>';
   }
   const canSchedule = key => state.model.calendars.length > 0 && inWindow(key);
-  function entries() {
-    return state.model.events.filter(e => !filter || e.instructor === filter).map(e => {
+  const entries = () => entriesAll().filter(e => !filter || e.instructor === filter);
+  function entriesAll() {
+    return state.model.events.map(e => {
       const l = state.model.byId[e.id], start = mins(e.start.slice(11)), end = start + +e.minutes;
       return { ...e, ...plan(e, l ? l.teamNotes : isQuick(e.id) ? quickClient(e.id, e.student).teamNotes : ''), key: e.start.slice(0,10), from: start, end,
         student: e.student || l?.name || 'Lesson', ski: !!l?.jetski };
@@ -202,7 +204,7 @@ function createLessonCalendar({
         ${e.hold || e.ski ? `<em>${[e.hold && 'Wind hold', e.ski && 'Jet ski'].filter(Boolean).join(' · ')}</em>` : ''}
         ${e.spot ? `<span>${esc(e.spot)}</span>` : ''}`;
     return `<button class="sched-event ${mode === 'time' && +e.minutes <= 60 ? 'is-short' : ''} ${icClass(e)} ${e.hold ? 'on-hold' : ''}" data-edit="${esc(e.event)}"
-      title="${title}" aria-label="${title}" draggable="${mode !== 'agenda'}" style="${style}">${text}</button>`;
+      title="${title}" aria-label="${title}" draggable="false" style="${style}">${text}</button>`;
   }
 
   // Pack overlapping lessons side by side within each connected time range.
@@ -225,6 +227,7 @@ function createLessonCalendar({
       return eventButton(item, 'time', `top:${(item.from-start)*px+1}px;height:${Math.max(19,(item.end-item.from)*px-2)}px;left:calc(${lane*width}% + 2px);width:calc(${width}% - 4px)`);
     }).join('')).join('');
   }
+  const PX = 0.9; // calendar pixels per minute
   function timeline(days, list) {
     const dayMode = view === 'day';
     const instructors = filter ? [filter] : names();
@@ -232,7 +235,7 @@ function createLessonCalendar({
     const start = Math.min(420, ...list.map(e => Math.floor(e.from/60)*60));
     const end = Math.max(1200, ...list.map(e => Math.ceil(e.end/60)*60));
     const ticks = Array.from({length: (end-start)/60}, (_, i) => start + 60*i);
-    const px = 0.9;
+    const px = PX;
     const times = ticks.map(t => `<span>${time(t)}</span>`).join('');
     const now = eastern();
     const columns = cols.map(({d, name}) => {
@@ -284,6 +287,7 @@ function createLessonCalendar({
   }
   function render() {
     if (!state.model) return;
+    stopDrag();
     panel.hidden = false;
     if (filter && !names().includes(filter)) filter = '';
     const key = selected(), y = cursor.getFullYear(), m = cursor.getMonth(), list = entries();
@@ -319,7 +323,8 @@ function createLessonCalendar({
     $('sched-total').textContent = count(total.length) + ' · ' + hours + (hours === 1 ? ' hr' : ' hrs') + (holds ? ' · ' + holds + ' on hold' : '');
     const isList = view === 'agenda' || (small.matches && view === 'week');
     $('sched-hint').textContent = isList ? 'Select a lesson to edit · ET' :
-      view === 'month' ? 'Select a date for Day view' : 'Select a time to book · ET';
+      view === 'month' ? 'Select a date for Day view' :
+      coarse.matches ? 'Tap a time to book · Hold and drag a lesson to move it' : 'Select a time to book · Drag a lesson to move it · ET';
     $('sched-scope').textContent = !state.model.calendars.length ? 'Booking is unavailable. Check the dashboard Apps Script calendar connection.' :
       `Dashboard lessons only · Today through ${fmtDay(parseDate(lastDay()),true)} · Check Google for other events.`;
     if (demo) $('sched-scope').textContent = 'Demo only · Changes won’t reach the team calendars.';
@@ -438,17 +443,17 @@ function createLessonCalendar({
       by: field.by.value.trim(), id: editing?.id || quickId || field.student.value
     };
   }
-  function conflicts(p, events) {
+  function conflicts(p, events, self = editing) {
     if (!p.date || !p.start || !p.instructor) return [];
     const start = mins(p.start);
-    return events.filter(e => e.event !== editing?.event && e.start.startsWith(p.date) &&
+    return events.filter(e => e.event !== self?.event && e.start.startsWith(p.date) &&
       mins(e.start.slice(11)) < start + p.minutes && mins(e.start.slice(11)) + +e.minutes > start);
   }
-  function problem(p, events) {
+  function problem(p, events, self = editing) {
     if (!p.date || !p.start) return '';
     if (!inWindow(p.date)) return 'Choose today or one of the next 119 days.';
     if (mins(p.start) + p.minutes > 1440) return 'Choose a time and length that fit in the same day.';
-    const clash = conflicts(p,events).find(e => e.instructor === p.instructor || e.id === p.id);
+    const clash = conflicts(p,events,self).find(e => e.instructor === p.instructor || e.id === p.id);
     if (clash) return `Overlap with ${clash.student || 'another lesson'} and ${clash.instructor} at ${time(mins(clash.start.slice(11)))}. Choose another slot.`;
     return '';
   }
@@ -486,6 +491,76 @@ function createLessonCalendar({
     l.teamNotes = rec.notes || l.teamNotes;
     rememberTeam(l.id, rec);
   }
+  // True when a teammate changed or deleted this lesson since it was drawn here.
+  function changedSince(old, fresh) {
+    const now = fresh.events.find(e => e.event === old.event), notes = fresh.team?.[old.id]?.notes || '';
+    return !now || now.start !== old.start || now.instructor !== old.instructor || +now.minutes !== +old.minutes ||
+      plan(now,notes).spot !== old.spot || plan(now,notes).hold !== old.hold;
+  }
+  // Saves a dragged lesson straight away, with the same checks as the edit form.
+  async function moveLesson(old, to, undoing) {
+    if (busy || dialog.open || !state.model) return;
+    if (state.loading || state.manageBusy || state.saving[old.id]) { render(); return notice('Wait for the current update to finish, then try again.', true); }
+    const by = getName().trim(), m = state.model;
+    if (!by) { // the form asks for the name
+      render();
+      showForm({ event:old, date:to.date, start:to.start, instructor:to.instructor });
+      $('sched-error').textContent = 'Enter your name once, then save. After that, dragging saves by itself.';
+      field.by.focus();
+      return;
+    }
+    const p = { ...to, id:old.id, minutes:+old.minutes }, start = p.date + 'T' + p.start;
+    const l = isQuick(old.id) ? quickClient(old.id, old.student) : m.byId[old.id];
+    let attempted = false, changed = false, event = null, partial = '';
+    undoMove = null;
+    busy = true;
+    notice(`Moving ${old.student}…`);
+    try {
+      if (!demo) {
+        const fresh = await calendarCall({});
+        if (state.model !== m) return;
+        if (!Array.isArray(fresh.events)) throw Error('Calendar data unavailable. Refresh the dashboard.');
+        const stale = changedSince(old, fresh);
+        m.events = state.data.events = fresh.events;
+        if (stale) throw Error('Someone else changed this lesson. Press Refresh, then move it again.');
+      }
+      const warning = problem(p, m.events, old);
+      if (warning) throw Error(warning);
+      attempted = true;
+      const data = { event:old.event, instructor:old.instructor, to:p.instructor, date:p.date, start:p.start, minutes:p.minutes };
+      const result = demo ? demoCalendar('move', data) : await calendarCall({ action:'move', by, ...data });
+      if (state.model !== m) return;
+      if (!Array.isArray(result.events) || !result.moved) throw Error('Could not verify the calendar update.');
+      m.events = state.data.events = result.events;
+      saveRecord(l, result.record);
+      changed = true;
+      reloadGoogleCalendar();
+      event = m.events.find(e => e.id === old.id && e.instructor === p.instructor && e.start.slice(0,16) === start);
+      if (!event) partial = 'The calendar reported a move, but the lesson wasn’t returned. Check Google before moving it again.';
+      else if (l && (old.spot || old.hold)) {
+        const record = await saveTeam(l, { note:planNote(event, old.spot, old.hold) });
+        if (state.model !== m) return;
+        saveRecord(l, record);
+      }
+    } catch (err) {
+      if (state.model !== m) return;
+      if (!changed) {
+        render();
+        return notice(`${old.student} wasn’t moved. ${err.message || 'Couldn’t save.'}${attempted ? ' Refresh and check Google before trying again.' : ''}`, true);
+      }
+      partial = `${old.student} was moved, but the launch spot or status couldn’t be verified. Open the lesson to check it.`;
+    } finally {
+      busy = false;
+    }
+    if (view === 'day' || undoing) cursor = parseDate(p.date);
+    if (filter && filter !== p.instructor) filter = '';
+    render();
+    notice(partial || `${undoing ? 'Moved back: ' : ''}${old.student} · ${longDate(parseDate(p.date))} at ${time(mins(p.start))} ET with ${p.instructor}`, !!partial);
+    if (event && !partial && !undoing) {
+      undoMove = { event:event.event, to:{ date:old.key, start:old.start.slice(11,16), instructor:old.instructor } };
+      $('sched-msg').insertAdjacentHTML('beforeend', ' <button type="button" class="sched-undo" data-undo>Undo</button>');
+    }
+  }
   async function save(remove) {
     if (busy || !state.model) return;
     const p = draft(), l = student(), m = state.model, old = editing;
@@ -510,12 +585,7 @@ function createLessonCalendar({
         if (state.model !== m) return;
         if (!Array.isArray(fresh.events)) throw Error('Calendar data unavailable. Refresh the dashboard.');
         m.events = fresh.events;
-        const current = old && m.events.find(e => e.event === old.event);
-        const notes = fresh.team?.[p.id]?.notes || '';
-        if (old && (!current || current.start !== old.start || current.instructor !== old.instructor ||
-            +current.minutes !== +old.minutes || plan(current,notes).spot !== old.spot || plan(current,notes).hold !== old.hold)) {
-          throw Error('This lesson changed. Close this window and refresh before editing it.');
-        }
+        if (old && changedSince(old, fresh)) throw Error('This lesson changed. Close this window and refresh before editing it.');
         if (!old && (fresh.team?.[p.id]?.removed || fresh.team?.[p.id]?.client === 'Complete')) throw Error('This client is no longer active. Refresh the dashboard.');
       }
       const warning = !remove && problem(p,m.events);
@@ -624,7 +694,12 @@ function createLessonCalendar({
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const t = b.dataset;
+    if (Date.now() - dragEnded < 400 && t.edit) return; // the click that ends a drag
     if ('retry' in t) return refreshWind();
+    if ('undo' in t) {
+      const back = undoMove, event = back && entriesAll().find(e => e.event === back.event);
+      return event ? moveLesson(event, back.to, true) : notice('That lesson has changed since. Open it to edit the time.', true);
+    }
     if (b.id === 'sched-new') {
       const now = eastern();
       const key = inWindow(selected()) ? selected() : now.date;
@@ -660,34 +735,114 @@ function createLessonCalendar({
     const label = '+ ' + short(mins(slotTime(slot,ev.clientY)));
     if (slot.dataset.preview !== label) slot.dataset.preview = label;
   };
-  grid.ondragstart = ev => {
-    const b = ev.target.closest('[data-edit]');
-    if (!b || !b.draggable) return;
-    dragging = entries().find(e => e.event === b.dataset.edit);
-    ev.dataTransfer.setData('text/plain','Move lesson');
-    ev.dataTransfer.effectAllowed = 'move';
-  };
-  function clearDrop() { grid.querySelector('.is-target')?.classList.remove('is-target'); }
-  grid.ondragend = () => { dragging = null; clearDrop(); };
-  grid.ondragover = ev => {
-    if (!dragging) return;
-    clearDrop();
-    const target = ev.target.closest('.sched-slot:enabled,.sched-cell');
-    if (!target || !canSchedule(target.closest('[data-day]').dataset.day)) return;
-    ev.preventDefault();
-    target.classList.add('is-target');
-  };
-  grid.ondrop = ev => {
-    if (!dragging) return;
-    ev.preventDefault();
-    clearDrop();
-    const target = ev.target.closest('.sched-slot:enabled,.sched-cell');
-    const track = target?.closest('[data-day]');
-    if (!track || !canSchedule(track.dataset.day)) return;
-    showForm({event:dragging, date:track.dataset.day, instructor:track.dataset.coach,
-      start:target.matches('.sched-slot') ? slotTime(target,ev.clientY) : undefined});
-    dragging = null;
-  };
+  // ---- Drag a lesson to a new time, instructor or day ----
+  // Mouse: press and move. Touch: hold briefly first, so a swipe still scrolls the page.
+  const STEP = 15, HOLD = 350;
+  function dragTarget(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const box = el && grid.contains(el) && el.closest('.sched-track, .sched-cell, .sched-strip [data-date]');
+    return box && canSchedule(box.dataset.day || box.dataset.date) ? box : null;
+  }
+  function startDrag() {
+    const d = drag;
+    if (!d || d.on) return;
+    d.on = true;
+    d.grab = d.y - d.button.getBoundingClientRect().top;
+    d.ghost = d.button.cloneNode(true);
+    d.ghost.removeAttribute('data-edit');
+    d.ghost.setAttribute('aria-hidden', 'true');
+    d.ghost.classList.add('is-ghost');
+    d.button.classList.add('is-lifted');
+    grid.classList.add('is-dragging');
+    if (d.touch) navigator.vibrate?.(12);
+    const step = () => { if (drag !== d) return; autoScroll(d); placeDrag(d); d.frame = requestAnimationFrame(step); };
+    step();
+  }
+  function autoScroll(d) {
+    const g = grid.getBoundingClientRect(), edge = 56;
+    const low = Math.min(g.bottom, innerHeight - (document.documentElement.classList.contains('is-app') ? 84 : 0));
+    const high = Math.max(g.top, document.documentElement.classList.contains('is-app') ? 64 : 0);
+    const by = d.y > low - edge ? 7 : d.y < high + edge ? -7 : 0;
+    // Hold still over the date strip, so its days can be dropped on.
+    if (!by || !d.moved || dragTarget(d.x, d.y)?.matches('.sched-strip *')) return;
+    const was = grid.scrollTop;
+    grid.scrollTop += by;
+    if (grid.scrollTop === was && d.touch) scrollBy(0, by);
+  }
+  function placeDrag(d) {
+    const e = d.event, box = dragTarget(d.x, d.y);
+    grid.querySelector('.is-target')?.classList.remove('is-target');
+    d.to = null;
+    if (!box) { d.ghost.remove(); return; }
+    const to = { date:box.dataset.day || box.dataset.date, start:e.start.slice(11,16), instructor:box.dataset.coach || e.instructor };
+    if (box.matches('.sched-track')) {
+      const first = +box.querySelector('.sched-slot').dataset.minute;
+      const last = first + box.querySelectorAll('.sched-slot').length * 60 - +e.minutes;
+      const raw = first + (d.y - d.grab - 1 - box.getBoundingClientRect().top) / PX;
+      const from = Math.max(first, Math.min(last, Math.round(raw / STEP) * STEP));
+      // Within half a step of where it began, keep the exact original time.
+      to.start = hhmm(Math.abs(raw - e.from) < STEP / 2 ? e.from : from);
+      d.ghost.style.cssText = `top:${(mins(to.start) - first) * PX + 1}px;height:${Math.max(19, e.minutes * PX - 2)}px;left:2px;width:calc(100% - 4px)`;
+      const span = d.ghost.querySelector('b + span');
+      if (span) span.textContent = short(mins(to.start)) + '–' + short(mins(to.start) + +e.minutes);
+      const who = d.ghost.querySelector('.sched-who');
+      if (who) who.textContent = to.instructor;
+      if (d.ghost.parentNode !== box) box.append(d.ghost);
+    } else {
+      d.ghost.remove();
+      box.classList.add('is-target');
+    }
+    d.to = to;
+    d.ghost.classList.toggle('is-clash', !!problem({ ...to, id:e.id, minutes:+e.minutes }, state.model.events, e));
+  }
+  function stopDrag() {
+    const d = drag;
+    drag = null;
+    if (!d) return;
+    clearTimeout(d.timer);
+    cancelAnimationFrame(d.frame);
+    d.ghost?.remove();
+    d.button.classList.remove('is-lifted');
+    grid.classList.remove('is-dragging');
+    grid.querySelector('.is-target')?.classList.remove('is-target');
+  }
+  grid.addEventListener('pointerdown', ev => {
+    if (drag) return stopDrag(); // a second finger cancels
+    const b = ev.target.closest('.sched-track [data-edit], .sched-cell [data-edit]');
+    if (!b || busy || !state.model || (ev.pointerType === 'mouse' && ev.button)) return;
+    const event = entries().find(e => e.event === b.dataset.edit);
+    if (!event) return;
+    const touch = ev.pointerType !== 'mouse';
+    drag = { id:ev.pointerId, event, button:b, touch, x:ev.clientX, y:ev.clientY, x0:ev.clientX, y0:ev.clientY };
+    if (touch) drag.timer = setTimeout(startDrag, HOLD);
+  });
+  document.addEventListener('pointermove', ev => {
+    const d = drag;
+    if (!d || ev.pointerId !== d.id) return;
+    const far = Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0);
+    if (!d.on && d.touch) { if (far > 9) stopDrag(); return; }
+    if (!d.on && far < 5) return;
+    d.x = ev.clientX;
+    d.y = ev.clientY;
+    if (far >= 5) d.moved = true;
+    if (!d.on) { d.y = d.y0; startDrag(); d.y = ev.clientY; }
+  });
+  document.addEventListener('pointerup', ev => {
+    const d = drag;
+    if (!d || ev.pointerId !== d.id) return;
+    if (!d.on) return stopDrag();
+    placeDrag(d);
+    const { to, event:e, moved } = d;
+    stopDrag();
+    dragEnded = Date.now();
+    if (!moved || !to || (to.date === e.key && to.start === e.start.slice(11,16) && to.instructor === e.instructor)) return;
+    moveLesson(e, to);
+  });
+  document.addEventListener('pointercancel', ev => { if (drag?.id === ev.pointerId) stopDrag(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && drag?.on) { stopDrag(); dragEnded = Date.now(); } });
+  // Once a lesson is picked up, the finger moves it instead of the page.
+  grid.addEventListener('touchmove', ev => { if (drag?.on) ev.preventDefault(); }, { passive:false });
+  grid.addEventListener('contextmenu', ev => { if (drag?.touch) ev.preventDefault(); });
   small.addEventListener('change', () => { if (state.model) render(); });
   function reset() {
     clearInterval(tick);
@@ -698,7 +853,8 @@ function createLessonCalendar({
     dialog.close();
     form.reset();
     pending(false);
-    editing = dragging = null;
+    editing = undoMove = null;
+    stopDrag();
     for (const el of [grid,field.student,$('sched-student'),$('sched-students'),$('sched-team'),$('sched-msg'),$('gcal')]) el.replaceChildren();
     $('sched-msg').hidden = $('gcal-panel').hidden = true;
     $('sched-google').textContent = 'View Google calendars';

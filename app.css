@@ -100,3 +100,4 @@ html.is-app .manage-row .ev-name .field { flex: 1; width: 0; min-width: 0; }
 html.is-app .manage-row > .btn { flex: 1; justify-content: center; }
 html.is-app .panel { margin-bottom: 12px; }
 html.is-app #sched-grid { max-height: none; }
+html.is-app #sched-msg:not([hidden]) { top: calc(61px + env(safe-area-inset-top)); }
