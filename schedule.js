@@ -189,7 +189,7 @@ function createLessonCalendar({
   function entries() {
     return state.model.events.filter(e => !filter || e.instructor === filter).map(e => {
       const l = state.model.byId[e.id], start = mins(e.start.slice(11)), end = start + +e.minutes;
-      return { ...e, ...plan(e, l?.teamNotes), key: e.start.slice(0,10), from: start, end,
+      return { ...e, ...plan(e, l ? l.teamNotes : isQuick(e.id) ? quickClient(e.id, e.student).teamNotes : ''), key: e.start.slice(0,10), from: start, end,
         student: e.student || l?.name || 'Lesson', ski: !!l?.jetski };
     }).sort((a,b) => a.start.localeCompare(b.start));
   }
@@ -353,7 +353,28 @@ function createLessonCalendar({
     el.classList.toggle('warn', error);
   }
 
+  // Quick add: a lesson for someone with no client profile. It lives on the calendar under
+  // its own id; the phone, spot and status go in that id's Dashboard Notes row.
+  let quickId = '';
+  const isQuick = id => String(id || '').startsWith('quick-');
+  function quickClient(id, name, phone) {
+    const teamNotes = String(state.data.team?.[id]?.notes || '');
+    return { id, name, teamNotes, quick: true, email: '', type: '', jetski: false, gift: { total: 0, used: 0 },
+      phone: phone ?? (/Phone: (.+)$/m.exec(teamNotes)?.[1] || '') };
+  }
+  function setQuick(on) {
+    quickId = on ? 'quick-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) : '';
+    $('sched-quick').hidden = !on;
+    field.quickname.disabled = field.quickphone.disabled = !on;
+    $('sched-picker').hidden = on || !!editing;
+    field.student.disabled = on || !!editing;
+    $('sched-add-client').hidden = on || !!editing || !state.model.headers.length;
+    $('sched-mode').hidden = !!editing;
+    for (const b of $('sched-mode').children) b.setAttribute('aria-pressed', String(!!b.dataset.quick === on));
+  }
   function student() {
+    if (quickId) return quickClient(quickId, field.quickname.value.trim(), field.quickphone.value.trim());
+    if (editing && isQuick(editing.id)) return quickClient(editing.id, editing.student);
     return editing ? state.model.byId[editing.id] : state.model.byId[field.student.value];
   }
   function studentDefaults(l, preserveTime) {
@@ -377,12 +398,11 @@ function createLessonCalendar({
     if (busy || dialog.open || !state.model) return;
     if (state.loading) return notice('Wait for Refresh to finish, then try again.');
     editing = event || null;
-    const l = event ? state.model.byId[event.id] : lesson;
+    setQuick(false);
+    const l = event ? student() : lesson;
     const d = date || event?.key || (inWindow(selected()) ? selected() : eastern().date);
     studentOptions(d, l?.id || '');
-    field.student.disabled = !!event;
-    $('sched-picker').hidden = !!event;
-    $('sched-add-client').hidden = !!event || !state.model.headers.length;
+    field.quickname.value = field.quickphone.value = '';
     field.date.min = eastern().date;
     field.date.max = lastDay();
     field.date.value = d;
@@ -415,7 +435,7 @@ function createLessonCalendar({
     return {
       date: field.date.value, start: field.time.value, minutes: +field.minutes.value,
       instructor: field.instructor.value, spot: field.spot.value, hold: field.status.value === 'Wind hold',
-      by: field.by.value.trim(), id: editing?.id || field.student.value
+      by: field.by.value.trim(), id: editing?.id || quickId || field.student.value
     };
   }
   function conflicts(p, events) {
@@ -435,7 +455,7 @@ function createLessonCalendar({
   function review() {
     const p = draft(), l = student(), events = state.model.events;
     const studentName = editing?.student || l?.name;
-    const sub = l ? [l.client === 'Travel' && 'Travel client', l.type, l.availText, lessonTime(l.date,l.time).label].filter(Boolean).join(' · ') : '';
+    const sub = l?.quick ? 'No client profile' : l ? [l.client === 'Travel' && 'Travel client', l.type, l.availText, lessonTime(l.date,l.time).label].filter(Boolean).join(' · ') : '';
     const links = l ? [l.phone && phoneLink(l.phone), l.email && mailLink(l.email)].filter(Boolean).join(' · ') : '';
     $('sched-student').innerHTML = studentName ? `<b>${esc(studentName)}</b> ${l ? jetskiPill(l) + giftPill(l) : ''}
       <div>${esc(sub)}</div><div>${links}</div>` : '';
@@ -446,6 +466,7 @@ function createLessonCalendar({
     if (w && p.spot && p.spot === windSite()) hints.push(`${demo ? 'Sample' : 'Forecast'} at ${time(h*60)} · ${w.speed} kt ${compass(w.dir)}`);
     const alerts = [];
     if (l?.jetski && conflicts(p,events).some(e => state.model.byId[e.id]?.jetski)) alerts.push('Another lesson needs a jet ski at this time.');
+    if (quickId && l.name && state.model.lessons.some(c => !c.removed && c.name.trim().toLowerCase() === l.name.toLowerCase())) alerts.push('A client with this name already has a profile. Use Existing client to link the lesson to it.');
     if (p.hold) alerts.push('A wind hold reserves this time on the instructor’s calendar.');
     if (p.date === eastern().date && mins(p.start) < eastern().minute && !editing) alerts.push('This time has already passed today.');
     $('sched-check').innerHTML = `<strong>${esc(hints.join(' · '))}</strong>${alerts.map(t => `<div>${esc(t)}</div>`).join('')}
@@ -473,10 +494,10 @@ function createLessonCalendar({
     if (!p.by) { fail('Enter your name so the team knows who made this change.'); field.by.focus(); return; }
     if (state.saving[p.id] || state.manageBusy) return fail('Wait for the student’s changes to finish saving.');
     if (remove && (!old || !confirm(`Delete ${who}’s lesson on ${old.key} at ${time(old.from)} from ${old.instructor}’s calendar?`))) return;
-    if (!remove && (!form.reportValidity() || (!old && !open(l)))) return;
+    if (!remove && (!form.reportValidity() || (!old && !(l?.quick ? l.name : open(l))))) return;
     const start = p.date + 'T' + p.start;
     const moved = old && (start !== old.start.slice(0,16) || p.minutes !== +old.minutes || p.instructor !== old.instructor);
-    const details = l && (p.hold !== !!old?.hold || p.spot !== (old?.spot || '') || (moved && (p.spot || p.hold)));
+    const details = l && (p.hold !== !!old?.hold || p.spot !== (old?.spot || '') || (moved && (p.spot || p.hold)) || (l.quick && !old && l.phone));
     if (!remove && old && !moved && !details) { dialog.close(); return; }
     const action = remove ? 'unbook' : !old ? 'book' : moved ? 'move' : 'notes';
     syncName(p.by);
@@ -523,7 +544,7 @@ function createLessonCalendar({
       }
       if (event && details && !remove) {
         pending(true,'Saving launch spot and lesson status…');
-        const record = await saveTeam(l, {note:planNote(event,p.spot,p.hold)});
+        const record = await saveTeam(l, {note:(l.quick && !old && l.phone ? `Phone: ${l.phone}\n` : '') + planNote(event,p.spot,p.hold)});
         if (state.model !== m) return;
         saveRecord(l,record);
       }
@@ -563,6 +584,13 @@ function createLessonCalendar({
   dialog.oncancel = ev => { if (busy) ev.preventDefault(); };
   dialog.onclose = () => { editing = null; };
   dialog.querySelectorAll('[data-dismiss]').forEach(b => { b.onclick = () => dialog.close(); });
+  $('sched-mode').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || busy || !!b.dataset.quick === !!quickId) return;
+    setQuick(!!b.dataset.quick);
+    review();
+    (quickId ? field.quickname : field.student).focus();
+  };
   $('sched-add-client').onclick = () => {
     dialog.close();
     if (state.manage !== 'add') openManage('add');

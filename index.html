@@ -354,7 +354,7 @@
   }
 </style>
 <link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="schedule.css?v=2">
+<link rel="stylesheet" href="schedule.css?v=3">
 <link rel="stylesheet" href="app.css?v=1">
 </head>
 <body>
@@ -483,6 +483,13 @@
         <button type="button" class="btn btn-icon" data-dismiss aria-label="Close">×</button>
       </div>
       <fieldset>
+        <div class="seg" id="sched-mode" role="group" aria-label="Who is the lesson for?">
+          <button type="button" data-quick="" aria-pressed="true">Existing client</button><button type="button" data-quick="yes" aria-pressed="false">Quick add</button>
+        </div>
+        <div class="sched-fields" id="sched-quick" hidden>
+          <label>Name<input class="field" name="quickname" maxlength="120" required disabled autocomplete="off"></label>
+          <label>Phone (optional)<input class="field" type="tel" name="quickphone" maxlength="40" disabled autocomplete="off"></label>
+        </div>
         <label id="sched-picker">Student<select class="field" name="student" required></select></label>
         <button type="button" id="sched-add-client">+ Add a new client</button>
         <div id="sched-student"></div>
@@ -569,7 +576,7 @@
   </nav>
 </div>
 
-<script src="schedule.js?v=4"></script>
+<script src="schedule.js?v=5"></script>
 <script src="app.js?v=1"></script>
 <script>
 (function () {
@@ -1390,6 +1397,7 @@
   // ---------- Add or remove clients ----------
   // The add form has a box for each column the dashboard found on the
   // Lesson Requests tab. A new client goes in as a new row at the bottom.
+  const ADD_TYPES = ['New', 'Repeat', 'Travel'];
   function addFields(m) {
     const c = m.cols;
     const f = [];
@@ -1429,14 +1437,18 @@
     if (sig !== state.addSig) {
       state.addSig = sig;
       const off = busy ? ' disabled' : '';
-      form.innerHTML = '<div class="book-grid">' + fields.map((f) => {
+      const nameEnd = fields.some((f) => f.k === 'last') ? 1 : 0;
+      const kind = state.addDraft.client || 'New';
+      const kindField = '<label>Client type<select class="field" name="client"' + off + '>' +
+        ADD_TYPES.map((t) => '<option' + (t === kind ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
+      form.innerHTML = '<div class="book-grid">' + fields.map((f, i) => {
         const v = state.addDraft[f.k] || '';
         const input = f.select
           ? '<select class="field" name="' + f.k + '"' + off + '><option value="">No instructor yet</option>' +
             names.map((n) => '<option value="' + esc(n) + '"' + (instKey(n) === instKey(v) ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select>'
           : '<input class="field" name="' + f.k + '" type="' + (f.type || 'text') + '" value="' + esc(v) + '" maxlength="300"' +
             (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') + (f.req ? ' required' : '') + off + '>';
-        return '<label>' + esc(f.label) + input + '</label>';
+        return '<label>' + esc(f.label) + input + '</label>' + (i === nameEnd ? kindField : '');
       }).join('') + '</div>' +
         '<div class="note-actions"><button class="btn btn-primary" type="submit"' + off + '>' + (busy ? 'Adding…' : 'Add client') + '</button>' +
         '<button class="btn" type="button" data-close="add"' + off + '>Cancel</button></div>';
@@ -1520,6 +1532,9 @@
     }
     if (m.cols.status) values[m.cols.status] = 'New';
     const who = fields.filter((f) => f.k === 'name' || f.k === 'first' || f.k === 'last').map((f) => values[f.col]).filter(Boolean).join(' ');
+    const kind = ADD_TYPES.includes(state.addDraft.client) ? state.addDraft.client : 'New';
+    const known = new Set(Object.keys(m.byId));
+    const where = kind === 'Travel' ? 'Travel Clients' : 'Lesson requests';
     state.manageBusy = true;
     state.manageMsg = { text: 'Adding ' + who + '…' };
     renderManage();
@@ -1549,7 +1564,7 @@
       ok = true;
       state.addDraft = {};
       state.manage = null;
-      state.manageMsg = { text: who + ' was added to Lesson requests and to the sheet.' };
+      state.manageMsg = { text: who + ' was added to ' + where + ' and to the sheet.' };
     } catch (err) {
       state.manageMsg = { text: err.message || 'Couldn’t add the client.', error: true };
     } finally {
@@ -1559,6 +1574,28 @@
     if (ok && !DEMO) { renderManage(); await load(); }
     else if (ok) rebuild();
     else renderManage();
+    if (ok && kind !== 'New') await setAddedType(known, who, kind, where);
+  }
+
+  // Repeat and Travel are saved on Dashboard Notes, so the new row has to load first.
+  async function setAddedType(known, who, kind, where) {
+    const same = (a, b) => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ');
+    const added = state.model ? state.model.lessons.filter((l) => !known.has(l.id) && same(l.name, who)) : [];
+    const manual = who + ' was added, but as New. Set ' + kind + ' on their card under Lesson requests.';
+    if (added.length !== 1) { state.manageMsg = { text: manual, error: true }; renderManage(); return; }
+    state.manageBusy = true;
+    state.manageMsg = { text: 'Setting ' + who + ' to ' + kind + '…' };
+    renderManage();
+    try {
+      rememberTeam(added[0].id, await saveTeam(added[0], { client: kind }));
+      state.manageMsg = { text: who + ' was added to ' + where + (kind === 'Travel' ? '.' : ' as a ' + kind + ' client.') };
+    } catch (err) {
+      state.manageMsg = { text: manual, error: true };
+    } finally {
+      state.manageBusy = false;
+      state.addSig = '';
+      if (state.data) rebuild();
+    }
   }
 
   // Calendar writes go through the same web app as notes (GET ...&action=...).
