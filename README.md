@@ -91,6 +91,16 @@ On first visit, each team member enters the access key once. The browser remembe
 - You can still put notes in the sheet's own **Notes** column and update **Status** as you go (for example New → Contacted → Booked).
 - Press **Refresh** to see new submissions.
 
+## Phone app
+
+The team dashboard can be added to a phone's Home Screen, where it opens full screen from its own icon. It is this same site, so there is no second app to update: publish a change here and the app shows it too, usually within about 10 minutes (close and reopen the app if needed).
+
+- **iPhone:** open the dashboard in Safari, tap **Share → Add to Home Screen**, and turn on **Open as Web App** if it shows. Enter the access key once in the app.
+- **Android:** open it in Chrome, then tap **⋮ → Add to Home screen → Install**.
+- `app.js` and `app.css` add the bottom tabs (Calendar, Requests, Availability, Clients) on phone-size screens only. They rearrange the sections in `index.html`. A **new** section shows on every tab until it's assigned to one in the "Tabs" part of `app.css`.
+- `manifest.webmanifest` and `icons/` set the app's name and icon.
+- After editing `app.css` or `app.js`, raise its `?v=` number in `index.html`.
+
 ## Marketing dashboard
 
 `marketing.html` is laid out the way a marketing agency would report, top to bottom. It's live at `https://mindstormsdesign.github.io/Kiteboarding/marketing.html`, and the **Marketing** button on the team dashboard opens it. Pick a month at the top; every section follows it.

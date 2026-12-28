@@ -543,6 +543,7 @@ function createLessonCalendar({
     }
     if (state.model !== m) return;
     dialog.close();
+    window.kspApp?.show('calendar');
     cursor = parseDate(remove ? old.key : p.date);
     if (filter && filter !== p.instructor) filter = '';
     renderKeepFocus();
