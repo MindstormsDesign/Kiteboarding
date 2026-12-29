@@ -8,7 +8,9 @@ function createLessonCalendar({
   demoCalendar, calendarCall, saveTeam, rememberTeam, renderKeepFocus, openManage
 }) {
   const spots = {
-    'Skyway': '27.646,-82.676',
+    // Two sides of the same causeway, so they share one forecast point.
+    'Skyway East': '27.646,-82.676',
+    'Skyway West': '27.646,-82.676',
     'Fort De Soto': '27.626,-82.713',
     'Lassing Park': '27.748,-82.633',
     'Fred Howard Park': '28.153,-82.805'
@@ -40,6 +42,9 @@ function createLessonCalendar({
   const option = (v, label = v) => `<option value="${esc(v)}">${esc(label)}</option>`;
   const names = () => [...new Set([...state.model.calendars, ...state.model.events.map(e => e.instructor)])].sort();
   const open = l => l && l.name && !l.removed && isActive(l) && isOpen(l.status);
+  // No longer offered, but still shown on lessons already booked there.
+  const oldSpots = { 'Skyway': '27.646,-82.676' };
+  const spotPoint = s => spots[s] || oldSpots[s];
   const spotOptions = Object.keys(spots).map(s => option(s)).join('');
   $('sched-spot').innerHTML = spotOptions;
   field.spot.innerHTML = option('', 'Decide later') + spotOptions;
@@ -58,7 +63,7 @@ function createLessonCalendar({
     const line = String(notes || '').split('\n').find(row => row.endsWith(marker(e)));
     if (!line) return { spot: e.spot || '', hold: !!e.hold };
     const parts = cleanNotes(line).split(' · ');
-    return { spot: Object.hasOwn(spots, parts.at(-2)) ? parts.at(-2) : '', hold: parts.at(-1) === 'Wind hold' };
+    return { spot: Object.hasOwn(spots, parts.at(-2)) || Object.hasOwn(oldSpots, parts.at(-2)) ? parts.at(-2) : '', hold: parts.at(-1) === 'Wind hold' };
   }
   function planNote(e, spot, hold) {
     return `Lesson ${e.start.replace('T', ' ')} ET · ${e.instructor} · ${spot || 'Decide later'} · ${hold ? 'Wind hold' : 'Scheduled'} ${marker(e)}`;
@@ -419,6 +424,8 @@ function createLessonCalendar({
     field.minutes.innerHTML = durations.map(n => option(n,lengthLabel(n))).join('');
     field.minutes.value = String(event?.minutes || 120);
     field.status.value = event?.hold ? 'Wind hold' : 'Scheduled';
+    field.spot.innerHTML = option('', 'Decide later') + spotOptions +
+      (oldSpots[event?.spot] ? option(event.spot, event.spot + ' (old spot)') : '');
     field.spot.value = event?.spot || '';
     field.spot.disabled = field.status.disabled = !!event && !l;
     field.by.value = getName();
@@ -468,7 +475,7 @@ function createLessonCalendar({
     const hints = [];
     const h = Math.floor(mins(p.start)/60), w = forecast[p.date]?.[h];
     if (p.start) hints.push(`Ends at ${time(mins(p.start) + p.minutes)} ET`);
-    if (w && p.spot && p.spot === windSite()) hints.push(`${demo ? 'Sample' : 'Forecast'} at ${time(h*60)} · ${w.speed} kt ${compass(w.dir)}`);
+    if (w && p.spot && spotPoint(p.spot) === spots[windSite()]) hints.push(`${demo ? 'Sample' : 'Forecast'} at ${time(h*60)} · ${w.speed} kt ${compass(w.dir)}`);
     const alerts = [];
     if (l?.jetski && conflicts(p,events).some(e => state.model.byId[e.id]?.jetski)) alerts.push('Another lesson needs a jet ski at this time.');
     if (quickId && l.name && state.model.lessons.some(c => !c.removed && c.name.trim().toLowerCase() === l.name.toLowerCase())) alerts.push('A client with this name already has a profile. Use Existing client to link the lesson to it.');
