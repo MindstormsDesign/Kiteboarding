@@ -1130,15 +1130,17 @@
     renderLessons();
   }
 
+  // Travel is a client type, kept out of the main list. Picking it here shows those clients.
+  const TRAVEL_STATUS = 'client:travel';
   // Keep the selection if a request with this status is still listed.
   function renderStatusFilter() {
     const sel = $('status-filter');
     const cur = sel.value;
-    const opts = Array.from(new Set(state.model.requests.map((l) => l.status).filter(Boolean))).sort();
+    const opts = Array.from(new Set(state.model.requests.map((l) => l.status).filter((s) => s && !/^travel$/i.test(s)))).sort();
     sel.innerHTML = '<option value="">All statuses</option>' +
-      opts.map((st) => '<option value="' + esc(st) + '">' + esc(st) + '</option>').join('');
-    sel.value = opts.indexOf(cur) >= 0 ? cur : '';
-    sel.hidden = !opts.length;
+      opts.map((st) => '<option value="' + esc(st) + '">' + esc(st) + '</option>').join('') +
+      '<option value="' + TRAVEL_STATUS + '">Travel</option>';
+    sel.value = cur === TRAVEL_STATUS || opts.indexOf(cur) >= 0 ? cur : '';
   }
 
   function renderKpis() {
@@ -1163,10 +1165,11 @@
     const st = $('status-filter').value;
     const ct = $('client-filter').value;
     // All filters, including gift balances and search, work within requests.
-    const requests = m.requests;
+    const travel = st === TRAVEL_STATUS;
+    const requests = travel ? m.lessons.filter((l) => l.client === 'Travel' || /^travel$/i.test(l.status)) : m.requests;
     const gift = ct === 'gift';
     const pool = ct ? requests : requests.filter(isActive);
-    const list = pool.filter((l) => (!q || l.hay.indexOf(q) >= 0) && (!st || l.status === st) &&
+    const list = pool.filter((l) => (!q || l.hay.indexOf(q) >= 0) && (!st || travel || l.status === st) &&
       (!ct || (gift ? giftLeft(l) > 0 : l.client === ct)));
     const filtered = q || st || ct;
     $('lessons-count').textContent = filtered ? list.length + ' of ' + pool.length : String(pool.length);
@@ -1182,6 +1185,8 @@
     }
     if (!list.length) {
       box.innerHTML = '<div class="empty">' + (gift && !q && !st ? 'No lesson requests have gift card hours left.'
+        
+        : travel && !q && !ct ? 'No travel clients yet. Choose Travel on a client’s card to list them here.'
         : filtered ? 'No requests match these filters.' : 'No lesson requests to show.') + '</div>';
       return;
     }
@@ -1340,7 +1345,7 @@
     if ('instructor' in patch) setInstructor(l, patch.instructor);
     state.saving[id] = true;
     state.msgs[key] = { text: 'Saving…' };
-    const moving = patch.client && (key.startsWith('c:') || patch.client === 'Travel') && listFor(before.client) !== listFor(patch.client);
+    const moving = patch.client && (key.startsWith('c:') || patch.client === 'Travel' || before.client === 'Travel') && listFor(before.client) !== listFor(patch.client);
     if (moving) state.clientsMsg = { text: 'Saving…' };
     renderKeepFocus();
     try {
